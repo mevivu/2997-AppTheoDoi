@@ -397,6 +397,7 @@ class RatingPQService implements RatingPQServiceInterface
 
         $overall = null;
         $latestRecord = null;
+        $record12MonthsAgo = null;
 
         if ($ratingLasted) {
             $overall = $this->getOverallStats($request, $childId);
@@ -409,6 +410,11 @@ class RatingPQService implements RatingPQServiceInterface
                 }
             }
             $latestRecord = new RatingPQResource($ratingLasted);
+
+            $pastHeightRecord = $this->findHeightRecord12MonthsAgo((int)$childId, $ratingLasted);
+            if ($pastHeightRecord) {
+                $record12MonthsAgo = new RatingPQResource($pastHeightRecord);
+            }
         }
 
         $statistics = $this->buildYearlyChartStatistics((int)$childId, $year);
@@ -416,8 +422,43 @@ class RatingPQService implements RatingPQServiceInterface
         return [
             'overall' => $overall,
             'latest_record' => $latestRecord,
+            'record_12_months_ago' => $record12MonthsAgo,
             'statistics' => $statistics,
         ];
+    }
+
+    /**
+     * Tìm mốc chiều cao đối chiếu cũ nhất trong khoảng 12 tháng trước ngày đo mới nhất
+     * (khác bản ghi & khác ngày với mốc hiện tại, height > 0) để đồng bộ với thuật toán Dự đoán chiều cao.
+     */
+    public function findHeightRecord12MonthsAgo(int $childId, $latestRecord)
+    {
+        $anchorRecord = ($latestRecord && (float)($latestRecord->height ?? 0) > 0 && $latestRecord->assessment_date)
+            ? $latestRecord
+            : $this->repository->getQueryBuilder()
+                ->where('child_id', $childId)
+                ->where('height', '>', 0)
+                ->whereNotNull('assessment_date')
+                ->orderBy('assessment_date', 'desc')
+                ->orderBy('id', 'desc')
+                ->first();
+
+        if (!$anchorRecord || !$anchorRecord->assessment_date) {
+            return null;
+        }
+
+        $latestDateStr = $anchorRecord->assessment_date->toDateString();
+        $oneYearBeforeStr = $anchorRecord->assessment_date->copy()->subYear()->toDateString();
+
+        return $this->repository->getQueryBuilder()
+            ->where('child_id', $childId)
+            ->where('height', '>', 0)
+            ->where('id', '!=', $anchorRecord->id)
+            ->whereDate('assessment_date', '>=', $oneYearBeforeStr)
+            ->whereDate('assessment_date', '<', $latestDateStr)
+            ->orderBy('assessment_date', 'asc')
+            ->orderBy('id', 'asc')
+            ->first();
     }
 
     /**

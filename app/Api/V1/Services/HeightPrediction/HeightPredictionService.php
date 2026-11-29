@@ -624,11 +624,54 @@ class HeightPredictionService implements HeightPredictionServiceInterface
         $heightWhoCurrent = $who ? round($heightChangeLasted - $who->height, 2) : 0;
         $growthEvaluation = $this->evaluateHeightGrowth($heightChange, $heightChangeWho);
 
+        $latestHeightPayload = ($latestRecord && (float)($latestRecord->height ?? 0) > 0 && $latestRecord->assessment_date)
+            ? [
+                'id' => (int)$latestRecord->id,
+                'assessment_date' => $latestRecord->assessment_date->format('Y-m-d'),
+                'height' => round((float)$latestRecord->height, 1),
+            ]
+            : null;
+
+        $pastRecord12Months = null;
+        if ($latestRecord && $latestRecord->assessment_date) {
+            $isDistinctOldest = $oldestRecord
+                && (float)($oldestRecord->height ?? 0) > 0
+                && $oldestRecord->assessment_date
+                && (int)$oldestRecord->id !== (int)$latestRecord->id
+                && $oldestRecord->assessment_date->toDateString() < $latestRecord->assessment_date->toDateString();
+
+            if ($isDistinctOldest) {
+                $pastRecord12Months = $oldestRecord;
+            } else {
+                $oneYearBeforeStr = $latestRecord->assessment_date->copy()->subYear()->toDateString();
+                $latestDateStr = $latestRecord->assessment_date->toDateString();
+                $pastRecord12Months = $this->repository->getQueryBuilder()
+                    ->where('child_id', $childId)
+                    ->where('height', '>', 0)
+                    ->where('id', '!=', $latestRecord->id)
+                    ->whereDate('assessment_date', '>=', $oneYearBeforeStr)
+                    ->whereDate('assessment_date', '<', $latestDateStr)
+                    ->orderBy('assessment_date', 'asc')
+                    ->orderBy('id', 'asc')
+                    ->first();
+            }
+        }
+
+        $height12MonthsPayload = ($pastRecord12Months && $pastRecord12Months->assessment_date)
+            ? [
+                'id' => (int)$pastRecord12Months->id,
+                'assessment_date' => $pastRecord12Months->assessment_date->format('Y-m-d'),
+                'height' => round((float)$pastRecord12Months->height, 1),
+            ]
+            : null;
+
         return [
             'oldest_record_exists' => $oldestRecordExists,
             'speed_change' => max(0.0, (float)$heightChange),
             'predicting_adult_height' => $predictingAdultHeight,
             'puberty_months' => $pubertyMonths,
+            'latest_height_record' => $latestHeightPayload,
+            'height_12_months_ago_record' => $height12MonthsPayload,
             'height_comparison' => [
                 'height_who_current' => $heightWhoCurrent,
                 'is_taller_than_who' => $heightWhoCurrent > 0,
