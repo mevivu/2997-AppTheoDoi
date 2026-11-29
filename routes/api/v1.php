@@ -502,14 +502,16 @@ Route::controller(\App\Api\V1\Http\Controllers\Tracking\TrackingController::clas
         Route::post('/app-session', 'logAppSession')->middleware(['auth:api', 'throttle:30,1']);
     });
 
-// Form Đánh Giá Chăm Con 360 - Chia sẻ trải nghiệm & Nhận ưu đãi VIP
+// Form Đánh Giá Chăm Con 360 - Chia sẻ trải nghiệm & Nhận ưu đãi VIP + Góp ý nhanh 2 nhánh
 Route::controller(\App\Api\V1\Http\Controllers\AppFeedback\AppFeedbackController::class)
     ->prefix('/app-feedbacks')
     ->as('app_feedback.')
-    ->middleware('auth:api')
     ->group(function () {
-        Route::get('/my-status', 'myStatus');
-        Route::post('/', 'store');
+        Route::post('/quick', 'storeQuick')->middleware('throttle:10,1');
+        Route::middleware('auth:api')->group(function () {
+            Route::get('/my-status', 'myStatus');
+            Route::post('/', 'store');
+        });
     });
 
 //***** -- Parent Rank -- ******* //

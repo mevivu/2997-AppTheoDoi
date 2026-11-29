@@ -167,8 +167,13 @@ class AppFeedbackController extends Controller
                 /** @var AppFeedback $feedback */
                 $feedback = AppFeedback::where('id', $id)->lockForUpdate()->firstOrFail();
 
+                if ($feedback->isQuickFeedback() || !$feedback->user_id) {
+                    throw new Exception(__('Góp ý chưa hài lòng từ popup nhanh không thuộc diện cấp gói VIP thưởng.'));
+                }
+
                 // Kiểm tra chống cấp trùng VIP cho cùng User ID
-                $alreadyGranted = AppFeedback::where('user_id', $feedback->user_id)
+                $alreadyGranted = AppFeedback::vipSurvey()
+                    ->where('user_id', $feedback->user_id)
                     ->where(function ($q) {
                         $q->where('status', AppFeedbackStatus::VIP_GRANTED->value)
                             ->orWhereNotNull('vip_granted_at');
@@ -294,17 +299,21 @@ class AppFeedbackController extends Controller
                 'granted_by_admin_id' => auth('admin')->id(),
             ]);
 
-            if ($feedback->user) {
+            if ($feedback->user && !$feedback->isQuickFeedback()) {
                 $this->notifyUserResult($feedback->user, null, $newStatus, null);
             }
 
             return response()->json([
                 'status' => 200,
                 'success' => true,
-                'message' => __('Đã cập nhật trạng thái đánh giá thành ":status" cho User ID #:uid!', [
-                    'status' => $newStatus->label(),
-                    'uid' => $feedback->user_id,
-                ]),
+                'message' => $feedback->user_id
+                    ? __('Đã cập nhật trạng thái phản hồi thành ":status" cho User ID #:uid!', [
+                        'status' => $newStatus->label(),
+                        'uid' => $feedback->user_id,
+                    ])
+                    : __('Đã cập nhật trạng thái phản hồi thành ":status"!', [
+                        'status' => $newStatus->label(),
+                    ]),
             ]);
         } catch (Throwable $e) {
             return response()->json([

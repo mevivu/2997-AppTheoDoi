@@ -7,40 +7,42 @@
 
 <div class="dt-action-feedback-group">
     @if ($status !== AppFeedbackStatus::VIP_GRANTED)
-        {{-- Nút Duyệt & Cấp VIP --}}
-        <button type="button"
-                class="btn-action-fb btn-action-vip"
-                data-id="{{ $feedback->id }}"
-                data-userid="{{ $feedback->user_id }}"
-                data-fullname="{{ $fullname }}"
-                data-email="{{ $email }}"
-                data-rating="{{ $feedback->rating }}"
-                data-feature="{{ $feedback->favorite_feature }}"
-                onclick="openGrantVipModal(this)"
-                title="{{ __('Duyệt & Cấp gói VIP cho User ID này') }}">
-            <i class="ti ti-crown"></i>
-            <span>{{ __('Cấp VIP') }}</span>
-        </button>
+        @if (!$feedback->isQuickFeedback() && $feedback->user_id)
+            {{-- Nút Duyệt & Cấp VIP (chỉ áp dụng cho Khảo sát VIP, không áp dụng cho Góp ý chưa hài lòng) --}}
+            <button type="button"
+                    class="btn-action-fb btn-action-vip"
+                    data-id="{{ $feedback->id }}"
+                    data-userid="{{ $feedback->user_id }}"
+                    data-fullname="{{ $fullname }}"
+                    data-email="{{ $email }}"
+                    data-rating="{{ $feedback->rating }}"
+                    data-feature="{{ $feedback->favorite_feature }}"
+                    onclick="openGrantVipModal(this)"
+                    title="{{ __('Duyệt & Cấp gói VIP cho User ID này') }}">
+                <i class="ti ti-crown"></i>
+                <span>{{ __('Cấp VIP') }}</span>
+            </button>
+        @endif
 
         @if ($status !== AppFeedbackStatus::APPROVED)
-            {{-- Nút Đã duyệt --}}
+            {{-- Nút Đã duyệt / Đã tiếp nhận --}}
             <button type="button"
                     class="btn-action-fb btn-action-approve"
-                    onclick="updateFeedbackStatus({{ $feedback->id }}, 'approved', {{ $feedback->user_id }})"
+                    onclick="updateFeedbackStatus({{ $feedback->id }}, 'approved', {{ $feedback->user_id ?: 0 }})"
                     title="{{ __('Chuyển trạng thái sang Đã duyệt') }}">
                 <i class="ti ti-check"></i>
-                <span>{{ __('Duyệt') }}</span>
+                <span>{{ $feedback->isQuickFeedback() ? __('Đã tiếp nhận') : __('Duyệt') }}</span>
             </button>
         @endif
 
         @if ($status !== AppFeedbackStatus::REJECTED)
-            {{-- Nút Từ chối --}}
+            {{-- Nút Từ chối / Đóng --}}
             <button type="button"
                     class="btn-action-fb btn-action-reject"
-                    onclick="updateFeedbackStatus({{ $feedback->id }}, 'rejected', {{ $feedback->user_id }})"
+                    onclick="updateFeedbackStatus({{ $feedback->id }}, 'rejected', {{ $feedback->user_id ?: 0 }})"
                     title="{{ __('Từ chối đánh giá này') }}">
                 <i class="ti ti-x"></i>
-                <span>{{ __('Từ chối') }}</span>
+                <span>{{ $feedback->isQuickFeedback() ? __('Đóng') : __('Từ chối') }}</span>
             </button>
         @endif
     @else

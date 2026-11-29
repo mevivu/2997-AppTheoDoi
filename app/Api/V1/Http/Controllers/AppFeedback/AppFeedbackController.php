@@ -4,6 +4,7 @@ namespace App\Api\V1\Http\Controllers\AppFeedback;
 
 use App\Admin\Http\Controllers\Controller;
 use App\Api\V1\Http\Requests\AppFeedback\StoreAppFeedbackRequest;
+use App\Api\V1\Http\Requests\AppFeedback\StoreQuickFeedbackRequest;
 use App\Api\V1\Repositories\AppVersion\AppVersionRepositoryInterface;
 use App\Api\V1\Support\Response;
 use App\Api\V1\Support\UseLog;
@@ -29,7 +30,7 @@ class AppFeedbackController extends Controller
 
     public function __construct(AppVersionRepositoryInterface $appVersionRepository)
     {
-        $this->middleware('auth:api');
+        $this->middleware('auth:api')->only(['myStatus', 'store']);
         $this->appVersionRepository = $appVersionRepository;
     }
 
@@ -46,6 +47,7 @@ class AppFeedbackController extends Controller
             $iosVersion = $this->appVersionRepository->findActiveVersion('user', 'ios');
 
             $feedback = AppFeedback::with('grantedPackage')
+                ->vipSurvey()
                 ->where('user_id', $user->id)
                 ->latest('id')
                 ->first();
@@ -83,7 +85,8 @@ class AppFeedbackController extends Controller
             $user = $request->user();
 
             // Kiểm tra nếu đã được cấp VIP từ chương trình này
-            $alreadyGranted = AppFeedback::where('user_id', $user->id)
+            $alreadyGranted = AppFeedback::vipSurvey()
+                ->where('user_id', $user->id)
                 ->where('status', AppFeedbackStatus::VIP_GRANTED->value)
                 ->exists();
 
@@ -91,13 +94,15 @@ class AppFeedbackController extends Controller
                 return $this->jsonResponseError('Tài khoản của bạn đã nhận ưu đãi gói VIP từ chương trình đánh giá.', 400);
             }
 
-            $existingPending = AppFeedback::where('user_id', $user->id)
+            $existingPending = AppFeedback::vipSurvey()
+                ->where('user_id', $user->id)
                 ->where('status', AppFeedbackStatus::PENDING->value)
                 ->latest('id')
                 ->first();
 
             if ($existingPending) {
                 $existingPending->update([
+                    'feedback_type' => AppFeedback::TYPE_VIP_SURVEY,
                     'email' => $user->decrypted_email,
                     'rating' => (int) $request->input('rating'),
                     'favorite_feature' => $request->input('favorite_feature'),
@@ -106,6 +111,7 @@ class AppFeedbackController extends Controller
                 $feedback = $existingPending->fresh();
             } else {
                 $feedback = AppFeedback::create([
+                    'feedback_type' => AppFeedback::TYPE_VIP_SURVEY,
                     'user_id' => $user->id,
                     'email' => $user->decrypted_email,
                     'rating' => (int) $request->input('rating'),
@@ -121,6 +127,39 @@ class AppFeedbackController extends Controller
             );
         } catch (Throwable $e) {
             $this->logError('Store app feedback failed:', $e);
+            return $this->jsonResponseError($e->getMessage(), 500);
+        }
+    }
+
+    /**
+     * Gửi góp ý nhanh (Nhánh 1: "Chưa hài lòng" trong popup phản hồi 2 nhánh).
+     * Hỗ trợ cả người dùng đã đăng nhập và khách chưa đăng nhập; không xét cấp VIP.
+     */
+    public function storeQuick(StoreQuickFeedbackRequest $request): JsonResponse
+    {
+        try {
+            $user = $request->user('api');
+
+            $feedback = AppFeedback::create([
+                'feedback_type' => AppFeedback::TYPE_QUICK_FEEDBACK,
+                'user_id' => $user?->id,
+                'email' => $user?->decrypted_email,
+                'rating' => 1,
+                'favorite_feature' => AppFeedback::QUICK_FEEDBACK_FEATURE_LABEL,
+                'improvement_feedback' => trim((string) $request->input('improvement_feedback')),
+                'status' => AppFeedbackStatus::PENDING->value,
+            ]);
+
+            return $this->jsonResponseSuccess(
+                [
+                    'id' => $feedback->id,
+                    'feedback_type' => $feedback->feedback_type,
+                    'submitted_at' => $feedback->created_at?->toIso8601String(),
+                ],
+                __('Cảm ơn bố mẹ đã góp ý! Chăm Con 360 đã ghi nhận để nâng cấp ứng dụng.')
+            );
+        } catch (Throwable $e) {
+            $this->logError('Store quick app feedback failed:', $e);
             return $this->jsonResponseError($e->getMessage(), 500);
         }
     }

@@ -43,16 +43,20 @@ class AppFeedbackDatatable extends BaseDataTable
             $query->where('status', $status);
         }
 
-        // 2. Lọc theo Câu 1: Số sao (1-5)
+        // 2. Lọc theo Câu 1: Số sao (1-5) -> chỉ áp dụng cho Khảo sát có chấm sao
         $rating = request('filter_rating');
         if ($rating !== null && $rating !== '' && $rating !== 'all') {
-            $query->where('rating', (int) $rating);
+            $query->vipSurvey()->where('rating', (int) $rating);
         }
 
-        // 3. Lọc theo Câu 2: Tính năng hài lòng nhất
+        // 3. Lọc theo Câu 2: Tính năng hài lòng nhất hoặc loại góp ý nhanh
         $feature = request('filter_feature');
         if ($feature !== null && $feature !== '' && $feature !== 'all') {
-            $query->where('favorite_feature', $feature);
+            if ($feature === AppFeedback::TYPE_QUICK_FEEDBACK) {
+                $query->where('feedback_type', AppFeedback::TYPE_QUICK_FEEDBACK);
+            } else {
+                $query->where('favorite_feature', $feature);
+            }
         }
 
         // 4. Lọc theo Từ khóa (User ID, Email, Họ tên, hoặc Nội dung góp ý)
@@ -93,6 +97,11 @@ class AppFeedbackDatatable extends BaseDataTable
     {
         $this->customEditColumns = [
             'rating' => function (AppFeedback $feedback) {
+                if ($feedback->isQuickFeedback()) {
+                    return '<span class="badge bg-red-lt text-red fw-bold fs-11 px-2 py-1 d-inline-flex align-items-center gap-1">'
+                        . '<i class="ti ti-mood-sad fs-14"></i>' . __('Chưa hài lòng')
+                        . '</span>';
+                }
                 $rating = max(1, min(5, (int) $feedback->rating));
                 $starsHtml = '';
                 for ($i = 1; $i <= 5; $i++) {
@@ -105,6 +114,11 @@ class AppFeedbackDatatable extends BaseDataTable
                     . '</div>';
             },
             'favorite_feature' => function (AppFeedback $feedback) {
+                if ($feedback->isQuickFeedback()) {
+                    return '<span class="badge bg-orange-lt text-orange fw-semibold px-2.5 py-1.5 fs-12 text-wrap text-start" style="line-height: 1.4;">'
+                        . '<i class="ti ti-message-report me-1"></i>' . __('Góp ý chưa hài lòng')
+                        . '</span>';
+                }
                 return '<span class="badge bg-teal-lt text-teal fw-semibold px-2.5 py-1.5 fs-12 text-wrap text-start" style="line-height: 1.4;">'
                     . '<i class="ti ti-check me-1"></i>' . e($feedback->favorite_feature)
                     . '</span>';

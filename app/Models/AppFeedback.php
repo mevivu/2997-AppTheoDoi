@@ -13,9 +13,14 @@ class AppFeedback extends Model
 
     public const SETTING_REWARD_PACKAGE_ID = 'feedback_reward_package_id';
 
+    public const TYPE_VIP_SURVEY = 'vip_survey';
+    public const TYPE_QUICK_FEEDBACK = 'quick_feedback';
+    public const QUICK_FEEDBACK_FEATURE_LABEL = 'Góp ý chưa hài lòng';
+
     protected $table = 'app_feedbacks';
 
     protected $fillable = [
+        'feedback_type',
         'user_id',
         'email',
         'rating',
@@ -32,6 +37,19 @@ class AppFeedback extends Model
         'status' => AppFeedbackStatus::class,
         'vip_granted_at' => 'datetime',
     ];
+
+    public function isQuickFeedback(): bool
+    {
+        return $this->feedback_type === self::TYPE_QUICK_FEEDBACK;
+    }
+
+    public function scopeVipSurvey($query)
+    {
+        return $query->where(function ($sub) {
+            $sub->whereNull('feedback_type')
+                ->orWhere('feedback_type', self::TYPE_VIP_SURVEY);
+        });
+    }
 
     public function user(): BelongsTo
     {

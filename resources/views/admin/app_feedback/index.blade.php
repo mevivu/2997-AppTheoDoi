@@ -341,14 +341,17 @@
                             </select>
                         </div>
 
-                        {{-- 4. Lọc Câu 2: Tính năng hài lòng nhất --}}
+                        {{-- 4. Lọc Câu 2: Tính năng hài lòng nhất / Loại góp ý --}}
                         <div class="col-12 col-md-3">
                             <label for="filterFeature" class="fb-filter-label">
                                 <i class="ti ti-sparkles text-primary"></i>
-                                <span>{{ __('Câu 2: Tính năng hài lòng') }}</span>
+                                <span>{{ __('Phân loại / Tính năng') }}</span>
                             </label>
                             <select id="filterFeature" class="form-select fb-filter-control">
-                                <option value="all">{{ __('Tất cả tính năng') }}</option>
+                                <option value="all">{{ __('Tất cả phản hồi') }}</option>
+                                <option value="{{ \App\Models\AppFeedback::TYPE_QUICK_FEEDBACK }}">
+                                    ⚠ {{ __('Góp ý chưa hài lòng (Popup 2 nhánh)') }}
+                                </option>
                                 @foreach (\App\Enums\Feedback\AppFeedbackFeature::options() as $featureOption)
                                     <option value="{{ $featureOption }}">{{ $featureOption }}</option>
                                 @endforeach
@@ -536,7 +539,10 @@
         // Cập nhật trạng thái Đã duyệt / Từ chối
         window.updateFeedbackStatus = function (feedbackId, status, userId) {
             var label = status === 'approved' ? 'Đã duyệt' : 'Từ chối';
-            if (!confirm('Xác nhận chuyển trạng thái đánh giá của User ID #' + userId + ' sang "' + label + '"?')) {
+            var targetLabel = (userId && Number(userId) > 0)
+                ? ('User ID #' + userId)
+                : 'Khách (Chưa đăng nhập)';
+            if (!confirm('Xác nhận chuyển trạng thái phản hồi của ' + targetLabel + ' sang "' + label + '"?')) {
                 return;
             }
 
