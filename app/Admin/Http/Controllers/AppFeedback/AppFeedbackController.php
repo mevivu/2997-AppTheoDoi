@@ -6,6 +6,7 @@ use App\Admin\DataTables\AppFeedback\AppFeedbackDatatable;
 use App\Admin\Http\Controllers\Controller;
 use App\Admin\Repositories\Notification\NotificationRepositoryInterface;
 use App\Api\V1\Repositories\AppVersion\AppVersionRepositoryInterface;
+use App\Enums\Feedback\AppFeedbackQuestionType;
 use App\Enums\Feedback\AppFeedbackStatus;
 use App\Enums\Notification\MessageType;
 use App\Enums\Notification\NotificationStatus;
@@ -15,10 +16,12 @@ use App\Enums\Package\PackageUserStatus;
 use App\Enums\Setting\SettingGroup;
 use App\Enums\Setting\SettingTypeInput;
 use App\Models\AppFeedback;
+use App\Models\AppFeedbackQuestion;
 use App\Models\Package;
 use App\Models\Setting;
 use App\Models\User;
 use App\Models\UserPackage;
+use App\Services\AppFeedback\AppFeedbackSurveyService;
 use App\Traits\NotifiesViaFirebase;
 use App\Traits\ResponseController;
 use App\Traits\RouteAdminSystem;
@@ -30,15 +33,19 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class AppFeedbackController extends Controller
 {
     use ResponseController, NotifiesViaFirebase;
 
-    public function __construct()
+    protected AppFeedbackSurveyService $surveyService;
+
+    public function __construct(AppFeedbackSurveyService $surveyService)
     {
         parent::__construct();
+        $this->surveyService = $surveyService;
     }
 
     public function getView(): array
@@ -89,6 +96,14 @@ class AppFeedbackController extends Controller
         $androidVersion = $appVersionRepository->findActiveVersion('user', 'android');
         $iosVersion = $appVersionRepository->findActiveVersion('user', 'ios');
 
+        // Lấy danh sách câu hỏi khảo sát động & bộ lọc tính năng
+        $surveyQuestions = $this->surveyService->getAllQuestionsForAdmin()
+            ->map(static fn (AppFeedbackQuestion $q) => $q->toApiArray())
+            ->values()
+            ->all();
+        $activeQuestionCount = count(array_filter($surveyQuestions, static fn (array $q) => !empty($q['is_active'])));
+        $featureFilterOptions = $this->surveyService->getFilterFeatureOptions();
+
         return $dataTable->render(
             $this->view['index'],
             [
@@ -103,8 +118,341 @@ class AppFeedbackController extends Controller
                 'selectedRewardPackage' => $selectedRewardPackage,
                 'googlePlayUrl' => $androidVersion?->update_url,
                 'appStoreUrl' => $iosVersion?->update_url,
+                'surveyQuestions' => $surveyQuestions,
+                'activeQuestionCount' => $activeQuestionCount,
+                'questionTypes' => AppFeedbackQuestionType::asMetaArray(),
+                'featureFilterOptions' => $featureFilterOptions,
             ]
         );
+    }
+
+    /**
+     * Xem chi tiết toàn bộ câu hỏi & đáp án của 1 bài phản hồi (Modal CMS)
+     */
+    public function showDetail(int $id): JsonResponse
+    {
+        try {
+            $feedback = AppFeedback::with(['user', 'grantedPackage', 'grantedByAdmin'])->findOrFail($id);
+
+            return response()->json([
+                'status' => 200,
+                'success' => true,
+                'data' => [
+                    'id' => $feedback->id,
+                    'feedback_type' => $feedback->feedback_type ?? AppFeedback::TYPE_VIP_SURVEY,
+                    'is_quick_feedback' => $feedback->isQuickFeedback(),
+                    'user_id' => $feedback->user_id,
+                    'fullname' => $feedback->user?->fullname ?? ($feedback->user_id ? ('User #' . $feedback->user_id) : 'Khách'),
+                    'email' => $feedback->email ?: ($feedback->user?->decrypted_email ?? '-'),
+                    'rating' => $feedback->rating !== null ? (int) $feedback->rating : null,
+                    'status' => $feedback->status?->value ?? AppFeedbackStatus::PENDING->value,
+                    'status_label' => $feedback->status?->label() ?? __('Chờ duyệt'),
+                    'granted_package_name' => $feedback->grantedPackage?->name,
+                    'vip_granted_at' => $feedback->vip_granted_at ? format_datetime($feedback->vip_granted_at) : null,
+                    'created_at' => $feedback->created_at ? format_datetime($feedback->created_at) : '-',
+                    'answers' => $feedback->resolved_answers,
+                ],
+            ]);
+        } catch (Throwable $e) {
+            return response()->json([
+                'status' => 404,
+                'success' => false,
+                'message' => __('Không tìm thấy phản hồi này.'),
+            ], 404);
+        }
+    }
+
+    /**
+     * Lấy danh sách toàn bộ câu hỏi khảo sát trên CMS (JSON)
+     */
+    public function listQuestions(): JsonResponse
+    {
+        $questions = $this->surveyService->getAllQuestionsForAdmin()
+            ->map(static fn (AppFeedbackQuestion $q) => $q->toApiArray())
+            ->values()
+            ->all();
+
+        return response()->json([
+            'status' => 200,
+            'success' => true,
+            'data' => $questions,
+        ]);
+    }
+
+    /**
+     * Thêm mới câu hỏi khảo sát trên CMS
+     */
+    public function storeQuestion(Request $request): JsonResponse
+    {
+        try {
+            $validated = $this->validateQuestionPayload($request);
+            $nextOrder = ((int) AppFeedbackQuestion::max('sort_order')) + 1;
+
+            $question = AppFeedbackQuestion::create([
+                'question_key' => null,
+                'title' => $validated['title'],
+                'description' => $validated['description'],
+                'type' => $validated['type'],
+                'options' => $validated['options'],
+                'placeholder' => $validated['placeholder'],
+                'max_length' => $validated['max_length'],
+                'is_required' => $validated['is_required'],
+                'is_active' => $validated['is_active'],
+                'sort_order' => $nextOrder,
+            ]);
+
+            return response()->json([
+                'status' => 200,
+                'success' => true,
+                'message' => __('Đã thêm câu hỏi khảo sát mới thành công!'),
+                'data' => $question->toApiArray(),
+            ]);
+        } catch (ValidationException $e) {
+            $firstError = collect($e->errors())->flatten()->first() ?: __('Dữ liệu câu hỏi không hợp lệ.');
+            return response()->json([
+                'status' => 422,
+                'success' => false,
+                'message' => $firstError,
+                'errors' => $e->errors(),
+            ], 422);
+        } catch (Throwable $e) {
+            return response()->json([
+                'status' => 400,
+                'success' => false,
+                'message' => $e->getMessage() ?: __('Không thể thêm câu hỏi khảo sát.'),
+            ], 400);
+        }
+    }
+
+    /**
+     * Chỉnh sửa câu hỏi khảo sát trên CMS
+     */
+    public function updateQuestion(Request $request, int $id): JsonResponse
+    {
+        try {
+            $question = AppFeedbackQuestion::findOrFail($id);
+            $validated = $this->validateQuestionPayload($request);
+
+            $question->update([
+                'title' => $validated['title'],
+                'description' => $validated['description'],
+                'type' => $validated['type'],
+                'options' => $validated['options'],
+                'placeholder' => $validated['placeholder'],
+                'max_length' => $validated['max_length'],
+                'is_required' => $validated['is_required'],
+                'is_active' => $validated['is_active'],
+            ]);
+
+            return response()->json([
+                'status' => 200,
+                'success' => true,
+                'message' => __('Đã cập nhật câu hỏi khảo sát thành công!'),
+                'data' => $question->fresh()->toApiArray(),
+            ]);
+        } catch (ValidationException $e) {
+            $firstError = collect($e->errors())->flatten()->first() ?: __('Dữ liệu câu hỏi không hợp lệ.');
+            return response()->json([
+                'status' => 422,
+                'success' => false,
+                'message' => $firstError,
+                'errors' => $e->errors(),
+            ], 422);
+        } catch (Throwable $e) {
+            return response()->json([
+                'status' => 400,
+                'success' => false,
+                'message' => $e->getMessage() ?: __('Không thể cập nhật câu hỏi khảo sát.'),
+            ], 400);
+        }
+    }
+
+    /**
+     * Xóa câu hỏi khảo sát trên CMS (không làm mất lịch sử câu trả lời snapshot đã lưu)
+     */
+    public function destroyQuestion(int $id): JsonResponse
+    {
+        try {
+            $question = AppFeedbackQuestion::findOrFail($id);
+            $question->delete();
+
+            // Chuẩn hóa lại sort_order liên tục 1..N
+            $this->normalizeQuestionSortOrders();
+
+            return response()->json([
+                'status' => 200,
+                'success' => true,
+                'message' => __('Đã xóa câu hỏi khảo sát. Dữ liệu phản hồi người dùng đã nộp trước đó vẫn được bảo toàn.'),
+            ]);
+        } catch (Throwable $e) {
+            return response()->json([
+                'status' => 400,
+                'success' => false,
+                'message' => $e->getMessage() ?: __('Không thể xóa câu hỏi khảo sát.'),
+            ], 400);
+        }
+    }
+
+    /**
+     * Bật / Tắt hiển thị nhanh 1 câu hỏi khảo sát trên App
+     */
+    public function toggleQuestion(Request $request, int $id): JsonResponse
+    {
+        try {
+            $question = AppFeedbackQuestion::findOrFail($id);
+            $nextActive = $request->has('is_active')
+                ? filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN)
+                : !$question->is_active;
+
+            $question->update(['is_active' => $nextActive]);
+
+            return response()->json([
+                'status' => 200,
+                'success' => true,
+                'message' => $nextActive
+                    ? __('Đã bật hiển thị câu hỏi trên App.')
+                    : __('Đã tạm ẩn câu hỏi khỏi bài khảo sát trên App.'),
+                'data' => $question->fresh()->toApiArray(),
+            ]);
+        } catch (Throwable $e) {
+            return response()->json([
+                'status' => 400,
+                'success' => false,
+                'message' => $e->getMessage() ?: __('Không thể đổi trạng thái hiển thị.'),
+            ], 400);
+        }
+    }
+
+    /**
+     * Lưu thứ tự hiển thị mới cho danh sách câu hỏi khảo sát
+     */
+    public function reorderQuestions(Request $request): JsonResponse
+    {
+        try {
+            $request->validate([
+                'ids' => ['required', 'array', 'min:1'],
+                'ids.*' => ['integer'],
+            ]);
+
+            $ids = array_values(array_unique(array_map('intval', $request->input('ids', []))));
+
+            DB::transaction(function () use ($ids) {
+                $order = 1;
+                foreach ($ids as $qId) {
+                    AppFeedbackQuestion::where('id', $qId)->update(['sort_order' => $order]);
+                    $order++;
+                }
+
+                // Các câu không nằm trong payload (nếu có) xếp nối tiếp phía sau
+                $remaining = AppFeedbackQuestion::whereNotIn('id', $ids)->ordered()->pluck('id');
+                foreach ($remaining as $remId) {
+                    AppFeedbackQuestion::where('id', $remId)->update(['sort_order' => $order]);
+                    $order++;
+                }
+            });
+
+            AppFeedbackQuestion::flushCache();
+
+            return response()->json([
+                'status' => 200,
+                'success' => true,
+                'message' => __('Đã cập nhật thứ tự câu hỏi khảo sát!'),
+            ]);
+        } catch (Throwable $e) {
+            return response()->json([
+                'status' => 400,
+                'success' => false,
+                'message' => $e->getMessage() ?: __('Không thể lưu thứ tự câu hỏi.'),
+            ], 400);
+        }
+    }
+
+    /**
+     * Validate & chuẩn hóa payload Thêm/Sửa câu hỏi khảo sát từ CMS.
+     *
+     * @throws ValidationException
+     */
+    protected function validateQuestionPayload(Request $request): array
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:500'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'type' => ['required', 'string', Rule::in(AppFeedbackQuestionType::values())],
+            'options' => ['nullable', 'array'],
+            'options.*' => ['nullable', 'string', 'max:255'],
+            'placeholder' => ['nullable', 'string', 'max:255'],
+            'max_length' => [
+                'nullable',
+                'integer',
+                'min:' . AppFeedbackQuestion::MIN_TEXT_MAX_LENGTH,
+                'max:' . AppFeedbackQuestion::MAX_TEXT_MAX_LENGTH,
+            ],
+            'is_required' => ['nullable', 'boolean'],
+            'is_active' => ['nullable', 'boolean'],
+        ], [
+            'title.required' => __('Vui lòng nhập nội dung câu hỏi.'),
+            'title.max' => __('Nội dung câu hỏi tối đa 500 ký tự.'),
+            'type.required' => __('Vui lòng chọn loại câu hỏi.'),
+            'type.in' => __('Loại câu hỏi không hợp lệ.'),
+            'max_length.min' => __('Giới hạn ký tự tối thiểu là :min.', ['min' => AppFeedbackQuestion::MIN_TEXT_MAX_LENGTH]),
+            'max_length.max' => __('Giới hạn ký tự tối đa là :max.', ['max' => AppFeedbackQuestion::MAX_TEXT_MAX_LENGTH]),
+        ]);
+
+        $typeEnum = AppFeedbackQuestionType::from($validated['type']);
+        $cleanOptions = null;
+
+        if ($typeEnum->requiresOptions()) {
+            $rawOptions = $validated['options'] ?? [];
+            $cleanOptions = [];
+            foreach ($rawOptions as $opt) {
+                $trimmed = trim((string) $opt);
+                if ($trimmed !== '' && !in_array($trimmed, $cleanOptions, true)) {
+                    $cleanOptions[] = $trimmed;
+                }
+            }
+
+            if (count($cleanOptions) < 2) {
+                throw ValidationException::withMessages([
+                    'options' => [__('Câu hỏi trắc nghiệm cần tối thiểu 2 đáp án không trùng lặp.')],
+                ]);
+            }
+        }
+
+        $isText = $typeEnum === AppFeedbackQuestionType::TEXT;
+
+        return [
+            'title' => trim((string) $validated['title']),
+            'description' => isset($validated['description']) && trim((string) $validated['description']) !== ''
+                ? trim((string) $validated['description'])
+                : null,
+            'type' => $typeEnum->value,
+            'options' => $cleanOptions,
+            'placeholder' => $isText && isset($validated['placeholder']) && trim((string) $validated['placeholder']) !== ''
+                ? trim((string) $validated['placeholder'])
+                : null,
+            'max_length' => $isText
+                ? (int) ($validated['max_length'] ?? AppFeedbackQuestion::DEFAULT_TEXT_MAX_LENGTH)
+                : null,
+            'is_required' => array_key_exists('is_required', $validated)
+                ? (bool) $validated['is_required']
+                : true,
+            'is_active' => array_key_exists('is_active', $validated)
+                ? (bool) $validated['is_active']
+                : true,
+        ];
+    }
+
+    protected function normalizeQuestionSortOrders(): void
+    {
+        $questions = AppFeedbackQuestion::ordered()->get(['id', 'sort_order']);
+        $order = 1;
+        foreach ($questions as $q) {
+            if ((int) $q->sort_order !== $order) {
+                AppFeedbackQuestion::where('id', $q->id)->update(['sort_order' => $order]);
+            }
+            $order++;
+        }
+        AppFeedbackQuestion::flushCache();
     }
 
     /**

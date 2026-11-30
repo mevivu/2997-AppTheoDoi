@@ -29,6 +29,18 @@
             white-space: nowrap;
         }
 
+        .btn-action-fb.btn-action-detail {
+            background: #eef2ff;
+            color: #4338ca;
+            border-color: #c7d2fe;
+        }
+
+        .btn-action-fb.btn-action-detail:hover {
+            background: #4338ca;
+            color: #ffffff;
+            border-color: #4338ca;
+        }
+
         .btn-action-fb.btn-action-vip {
             background: #eef9f9;
             color: #1F7A80;
@@ -135,6 +147,201 @@
             gap: 6px;
             flex-wrap: wrap;
         }
+
+        /* 2-Tab Navigation Bar */
+        .fb-main-tabs {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            flex-wrap: wrap;
+        }
+
+        .fb-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #475569;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .fb-tab-btn:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .fb-tab-btn.active {
+            background: #1F7A80;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(31, 122, 128, 0.25);
+        }
+
+        .fb-tab-btn .fb-tab-pill {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .fb-tab-btn.active .fb-tab-pill {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        /* Survey Question Cards */
+        .fb-q-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .fb-q-card:hover {
+            border-color: #99d5d9;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+        }
+
+        .fb-q-card.is-inactive {
+            background: #f8fafc;
+            border-style: dashed;
+            border-color: #cbd5e1;
+            opacity: 0.78;
+        }
+
+        .fb-q-order-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            min-width: 58px;
+        }
+
+        .fb-q-order-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 54px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #eef9f9;
+            color: #1F7A80;
+            border: 1px solid #bce3e6;
+        }
+
+        .fb-q-card.is-inactive .fb-q-order-badge {
+            background: #e2e8f0;
+            color: #64748b;
+            border-color: #cbd5e1;
+        }
+
+        .fb-q-move-btn {
+            width: 26px;
+            height: 24px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .fb-q-move-btn:hover:not(:disabled) {
+            background: #1F7A80;
+            color: #ffffff;
+            border-color: #1F7A80;
+        }
+
+        .fb-q-move-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .fb-q-option-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Type Selector Cards in Modal */
+        .sq-type-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 12px 8px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-align: center;
+        }
+
+        .sq-type-card:hover {
+            border-color: #99d5d9;
+            background: #f8fdfd;
+        }
+
+        .sq-type-card.active {
+            border-color: #1F7A80;
+            background: #eef9f9;
+            box-shadow: 0 0 0 3px rgba(31, 122, 128, 0.14);
+        }
+
+        .sq-type-name {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .sq-type-sub {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .sq-preview-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        .fb-detail-qa-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
     </style>
 @endpush
 
@@ -215,6 +422,34 @@
                 </div>
             </div>
 
+            {{-- Thanh chuyển 2 Tab chính: Danh sách phản hồi | Quản lý câu hỏi Khảo sát --}}
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div class="fb-main-tabs" role="tablist">
+                    <button type="button"
+                            id="tabBtnResponses"
+                            class="fb-tab-btn active"
+                            role="tab"
+                            aria-selected="true"
+                            onclick="switchMainTab('responses')">
+                        <i class="ti ti-messages fs-17"></i>
+                        <span>{{ __('Danh sách phản hồi & Cấp VIP') }}</span>
+                        <span class="fb-tab-pill">{{ number_format($totalCount) }}</span>
+                    </button>
+                    <button type="button"
+                            id="tabBtnQuestions"
+                            class="fb-tab-btn"
+                            role="tab"
+                            aria-selected="false"
+                            onclick="switchMainTab('questions')">
+                        <i class="ti ti-list-check fs-17"></i>
+                        <span>{{ __('Quản lý câu hỏi Khảo sát') }}</span>
+                        <span class="fb-tab-pill" id="tabActiveQuestionBadge">{{ $activeQuestionCount }} {{ __('đang bật') }}</span>
+                    </button>
+                </div>
+            </div>
+
+            {{-- TAB 1: DANH SÁCH PHẢN HỒI & CẤP VIP --}}
+            <div id="paneFeedbackList">
             {{-- 5 Thẻ KPI Trạng Thái (Bấm lọc tức thì qua AJAX) --}}
             <div class="row g-3 mb-3" id="kpiStatusCards">
                 <div class="col-6 col-md">
@@ -352,7 +587,7 @@
                                 <option value="{{ \App\Models\AppFeedback::TYPE_QUICK_FEEDBACK }}">
                                     ⚠ {{ __('Góp ý chưa hài lòng (Popup 2 nhánh)') }}
                                 </option>
-                                @foreach (\App\Enums\Feedback\AppFeedbackFeature::options() as $featureOption)
+                                @foreach ($featureFilterOptions as $featureOption)
                                     <option value="{{ $featureOption }}">{{ $featureOption }}</option>
                                 @endforeach
                             </select>
@@ -378,6 +613,60 @@
                     </div>
                 </div>
             </div>
+            </div> {{-- /#paneFeedbackList --}}
+
+            {{-- TAB 2: QUẢN LÝ CÂU HỎI KHẢO SÁT ĐỘNG --}}
+            <div id="paneSurveyQuestions" class="d-none">
+                <div class="card custom-shadow border-0 overflow-hidden">
+                    <div class="card-header bg-white py-3 px-3.5 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div>
+                            <h3 class="card-title fw-bold text-dark fs-16 mb-1 d-flex align-items-center gap-2">
+                                <span class="rounded-3 bg-teal-lt text-teal d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
+                                    <i class="ti ti-clipboard-list fs-20"></i>
+                                </span>
+                                <span>{{ __('Bộ câu hỏi Khảo sát nhận quà trên App') }}</span>
+                            </h3>
+                            <p class="text-muted fs-12.5 mb-0">
+                                {{ __('Thêm, chỉnh sửa, xóa, bật/tắt hoặc sắp xếp thứ tự câu hỏi. Mọi thay đổi sẽ tự động đồng bộ ngay lên màn hình "Khảo sát - Nhận quà" trên ứng dụng.') }}
+                            </p>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span id="sqSummaryCountBadge" class="badge bg-teal-lt text-teal fw-bold px-2.5 py-2 fs-12">
+                                <i class="ti ti-eye me-1"></i>
+                                <span>{{ $activeQuestionCount }} / {{ count($surveyQuestions) }} {{ __('câu đang hiển thị trên App') }}</span>
+                            </span>
+                            <button type="button"
+                                    class="btn btn-outline-teal fw-semibold px-3 d-inline-flex align-items-center gap-1.5"
+                                    style="height: 38px; border-radius: 9px;"
+                                    onclick="openSurveyPreviewModal()">
+                                <i class="ti ti-device-mobile fs-17"></i>
+                                <span>{{ __('Xem trước trên App') }}</span>
+                            </button>
+                            <button type="button"
+                                    class="btn text-white fw-bold px-3.5 d-inline-flex align-items-center gap-1.5"
+                                    style="background-color: #1F7A80; height: 38px; border-radius: 9px;"
+                                    onclick="openCreateQuestionModal()">
+                                <i class="ti ti-plus fs-17"></i>
+                                <span>{{ __('Thêm câu hỏi mới') }}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-3.5 bg-light bg-opacity-50">
+                        {{-- Cảnh báo nếu không có câu hỏi nào đang bật --}}
+                        <div id="sqZeroActiveWarning" class="alert alert-warning d-flex align-items-center gap-2 rounded-3 mb-3 {{ $activeQuestionCount > 0 ? 'd-none' : '' }}">
+                            <i class="ti ti-alert-triangle fs-20 text-warning flex-shrink-0"></i>
+                            <div class="fs-13">
+                                <strong>{{ __('Chú ý:') }}</strong>
+                                {{ __('Hiện không có câu hỏi nào đang bật hiển thị. Người dùng trên App sẽ thấy thông báo tạm đóng bài khảo sát cho đến khi bạn bật ít nhất 1 câu hỏi.') }}
+                            </div>
+                        </div>
+
+                        {{-- Danh sách câu hỏi --}}
+                        <div id="surveyQuestionList" class="d-flex flex-column gap-2.5"></div>
+                    </div>
+                </div>
+            </div> {{-- /#paneSurveyQuestions --}}
         </div>
     </div>
 
@@ -440,6 +729,8 @@
             </div>
         </div>
     </div>
+
+    @include('admin.app_feedback.partials.questions_manager')
 @endsection
 
 @push('libs-js')
@@ -519,11 +810,14 @@
             var fullname = $el.data('fullname');
             var email = $el.data('email');
             var rating = $el.data('rating');
+            var answersCount = $el.data('answers-count') || 0;
 
             document.getElementById('grantFeedbackId').value = feedbackId;
             document.getElementById('grantUserIdText').textContent = '#' + userId;
             document.getElementById('grantUserEmailText').textContent = (fullname ? fullname + ' (' + email + ')' : email);
-            document.getElementById('grantRatingText').textContent = rating + ' / 5 sao';
+            document.getElementById('grantRatingText').textContent = (rating && Number(rating) > 0)
+                ? (rating + ' / 5 sao')
+                : ('Đã hoàn thành ' + answersCount + ' câu khảo sát');
 
             var topPkgSelect = document.getElementById('rewardPackageSelect');
             var modalPkgSelect = document.getElementById('grantPackageSelect');
@@ -708,6 +1002,693 @@
                     });
                 });
             }
+
+            // Khởi tạo trình quản lý câu hỏi khảo sát động
+            initSurveyQuestionsManager();
         });
+
+        // =====================================================================
+        // QUẢN LÝ TAB, XEM CHI TIẾT Q&A VÀ BỘ CÂU HỎI KHẢO SÁT ĐỘNG
+        // =====================================================================
+        let _surveyQuestions = @json($surveyQuestions);
+        let _sqSubmitting = false;
+        let _sqReordering = false;
+
+        const _sqTypeMeta = {
+            rating: { label: 'Chấm 1–5 sao', icon: 'ti ti-star', badgeClass: 'bg-warning-lt text-warning' },
+            single_choice: { label: 'Chọn 1 đáp án', icon: 'ti ti-circle-dot', badgeClass: 'bg-teal-lt text-teal' },
+            multiple_choice: { label: 'Chọn nhiều đáp án', icon: 'ti ti-checkbox', badgeClass: 'bg-indigo-lt text-indigo' },
+            text: { label: 'Nhập văn bản tự do', icon: 'ti ti-align-left', badgeClass: 'bg-blue-lt text-blue' }
+        };
+
+        function _csrfToken() {
+            return document.querySelector('meta[name="X-TOKEN"]')?.getAttribute('content') || '{{ csrf_token() }}';
+        }
+
+        function _escHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        window.switchMainTab = function (tab) {
+            var paneResponses = document.getElementById('paneFeedbackList');
+            var paneQuestions = document.getElementById('paneSurveyQuestions');
+            var btnResponses = document.getElementById('tabBtnResponses');
+            var btnQuestions = document.getElementById('tabBtnQuestions');
+
+            if (tab === 'questions') {
+                paneResponses?.classList.add('d-none');
+                paneQuestions?.classList.remove('d-none');
+                btnResponses?.classList.remove('active');
+                btnQuestions?.classList.add('active');
+                btnResponses?.setAttribute('aria-selected', 'false');
+                btnQuestions?.setAttribute('aria-selected', 'true');
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', '#questions');
+                }
+            } else {
+                paneQuestions?.classList.add('d-none');
+                paneResponses?.classList.remove('d-none');
+                btnQuestions?.classList.remove('active');
+                btnResponses?.classList.add('active');
+                btnQuestions?.setAttribute('aria-selected', 'false');
+                btnResponses?.setAttribute('aria-selected', 'true');
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', '#responses');
+                }
+            }
+        };
+
+        // Xem chi tiết toàn bộ câu hỏi & câu trả lời của 1 phản hồi
+        window.openFeedbackDetailModal = function (feedbackId) {
+            var body = document.getElementById('feedbackDetailBody');
+            if (body) {
+                body.innerHTML = '<div class="text-center py-5 text-muted"><div class="spinner-border text-teal mb-2" role="status"></div><div class="fs-13">Đang tải chi tiết bài khảo sát...</div></div>';
+            }
+
+            var modal = _getModalInstance('modalFeedbackDetail');
+            if (modal) modal.show();
+
+            fetch(`{{ url('/admin/danh-gia-ung-dung/detail') }}/${feedbackId}`, {
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(res => {
+                if (!res || (!res.success && res.status !== 200) || !res.data) {
+                    if (body) body.innerHTML = '<div class="alert alert-danger mb-0">Không tải được chi tiết bài khảo sát.</div>';
+                    return;
+                }
+                var d = res.data;
+                var answers = Array.isArray(d.answers) ? d.answers : [];
+                var qaHtml = '';
+
+                if (answers.length === 0) {
+                    qaHtml = '<div class="text-center text-muted py-4 fs-13">Chưa có dữ liệu câu trả lời.</div>';
+                } else {
+                    qaHtml = answers.map(function (item, idx) {
+                        var meta = _sqTypeMeta[item.type] || _sqTypeMeta.text;
+                        var ansHtml = '';
+                        if (item.type === 'rating') {
+                            var r = parseInt(item.answer, 10);
+                            if (r >= 1 && r <= 5) {
+                                var stars = '';
+                                for (var s = 1; s <= 5; s++) {
+                                    stars += '<i class="ti ti-star-filled fs-16 ' + (s <= r ? 'text-warning' : 'text-muted opacity-25') + '"></i>';
+                                }
+                                ansHtml = '<div class="d-flex align-items-center gap-2 mt-1.5">' + stars + '<span class="badge bg-warning-lt text-warning fw-bold fs-12">' + r + '/5 sao</span></div>';
+                            } else {
+                                ansHtml = '<div class="text-muted fst-italic fs-12.5 mt-1">Không trả lời (tùy chọn)</div>';
+                            }
+                        } else if (item.type === 'multiple_choice' && Array.isArray(item.answer)) {
+                            if (item.answer.length === 0) {
+                                ansHtml = '<div class="text-muted fst-italic fs-12.5 mt-1">Không chọn (tùy chọn)</div>';
+                            } else {
+                                ansHtml = '<div class="d-flex flex-wrap gap-1.5 mt-1.5">' + item.answer.map(function (opt) {
+                                    return '<span class="badge bg-indigo-lt text-indigo fw-semibold px-2.5 py-1.5 fs-12"><i class="ti ti-check me-1"></i>' + _escHtml(opt) + '</span>';
+                                }).join('') + '</div>';
+                            }
+                        } else if (item.type === 'single_choice') {
+                            if (item.answer) {
+                                ansHtml = '<div class="mt-1.5"><span class="badge bg-teal-lt text-teal fw-semibold px-2.5 py-1.5 fs-12"><i class="ti ti-circle-check me-1"></i>' + _escHtml(item.answer) + '</span></div>';
+                            } else {
+                                ansHtml = '<div class="text-muted fst-italic fs-12.5 mt-1">Không chọn (tùy chọn)</div>';
+                            }
+                        } else {
+                            if (item.answer && String(item.answer).trim() !== '') {
+                                ansHtml = '<div class="mt-1.5 p-2.5 bg-white border rounded-2 text-dark fs-13" style="white-space: pre-wrap; word-break: break-word;">' + _escHtml(item.answer) + '</div>';
+                            } else {
+                                ansHtml = '<div class="text-muted fst-italic fs-12.5 mt-1">Không nhập (tùy chọn)</div>';
+                            }
+                        }
+
+                        return '<div class="fb-detail-qa-card">'
+                            + '<div class="d-flex align-items-start justify-content-between gap-2">'
+                            + '<div class="fw-bold text-dark fs-13.5">Câu ' + (idx + 1) + '. ' + _escHtml(item.question_title || 'Câu hỏi khảo sát') + '</div>'
+                            + '<span class="badge ' + meta.badgeClass + ' fs-11 text-nowrap"><i class="' + meta.icon + ' me-1"></i>' + meta.label + '</span>'
+                            + '</div>'
+                            + ansHtml
+                            + '</div>';
+                    }).join('');
+                }
+
+                var headerHtml = '<div class="p-3 bg-light rounded-3 border mb-3">'
+                    + '<div class="row g-2 fs-13">'
+                    + '<div class="col-6"><span class="text-muted fs-12 d-block">Người gửi</span><strong>' + _escHtml(d.fullname) + '</strong>' + (d.user_id ? ' <span class="badge bg-teal-lt text-teal font-monospace ms-1">#' + _escHtml(d.user_id) + '</span>' : '') + '</div>'
+                    + '<div class="col-6"><span class="text-muted fs-12 d-block">Email</span><strong>' + _escHtml(d.email) + '</strong></div>'
+                    + '<div class="col-6"><span class="text-muted fs-12 d-block">Trạng thái</span><span class="badge bg-primary-lt text-primary fw-bold">' + _escHtml(d.status_label) + '</span>' + (d.granted_package_name ? ' <span class="text-success fs-12 fw-semibold ms-1">(' + _escHtml(d.granted_package_name) + ')</span>' : '') + '</div>'
+                    + '<div class="col-6"><span class="text-muted fs-12 d-block">Thời gian gửi</span><strong>' + _escHtml(d.created_at) + '</strong></div>'
+                    + '</div></div>';
+
+                if (body) {
+                    body.innerHTML = headerHtml + '<div class="d-flex flex-column gap-2.5">' + qaHtml + '</div>';
+                }
+            })
+            .catch(function () {
+                if (body) body.innerHTML = '<div class="alert alert-danger mb-0">Lỗi kết nối máy chủ khi tải chi tiết.</div>';
+            });
+        };
+
+        function initSurveyQuestionsManager() {
+            var titleInput = document.getElementById('sqTitle');
+            if (titleInput) {
+                titleInput.addEventListener('input', function () {
+                    var counter = document.getElementById('sqTitleCounter');
+                    if (counter) counter.textContent = (this.value.length) + '/500';
+                });
+            }
+
+            var btnSave = document.getElementById('btnSaveSurveyQuestion');
+            if (btnSave) {
+                btnSave.addEventListener('click', saveSurveyQuestion);
+            }
+
+            renderSurveyQuestions();
+
+            if (window.location.hash === '#questions') {
+                switchMainTab('questions');
+            }
+        }
+
+        function updateQuestionCounters() {
+            var total = _surveyQuestions.length;
+            var activeCount = _surveyQuestions.filter(function (q) { return !!q.is_active; }).length;
+
+            var tabBadge = document.getElementById('tabActiveQuestionBadge');
+            if (tabBadge) tabBadge.textContent = activeCount + ' đang bật';
+
+            var summaryBadge = document.getElementById('sqSummaryCountBadge');
+            if (summaryBadge) {
+                summaryBadge.innerHTML = '<i class="ti ti-eye me-1"></i><span>' + activeCount + ' / ' + total + ' câu đang hiển thị trên App</span>';
+            }
+
+            var zeroWarn = document.getElementById('sqZeroActiveWarning');
+            if (zeroWarn) {
+                if (activeCount === 0) zeroWarn.classList.remove('d-none');
+                else zeroWarn.classList.add('d-none');
+            }
+        }
+
+        function renderSurveyQuestions() {
+            updateQuestionCounters();
+            var container = document.getElementById('surveyQuestionList');
+            if (!container) return;
+
+            if (!_surveyQuestions || _surveyQuestions.length === 0) {
+                container.innerHTML = '<div class="text-center py-5 bg-white rounded-3 border">'
+                    + '<div class="rounded-circle bg-teal-lt text-teal d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px;"><i class="ti ti-clipboard-off fs-28"></i></div>'
+                    + '<h4 class="fw-bold text-dark mb-1">Chưa có câu hỏi khảo sát nào</h4>'
+                    + '<p class="text-muted fs-13 mb-3">Hãy thêm câu hỏi đầu tiên để hiển thị trên màn hình Khảo sát nhận quà.</p>'
+                    + '<button type="button" class="btn text-white fw-bold px-3.5" style="background-color:#1F7A80; border-radius:9px;" onclick="openCreateQuestionModal()"><i class="ti ti-plus me-1"></i>Thêm câu hỏi đầu tiên</button>'
+                    + '</div>';
+                return;
+            }
+
+            var activeSeq = 0;
+            var html = _surveyQuestions.map(function (q, index) {
+                var meta = _sqTypeMeta[q.type] || _sqTypeMeta.text;
+                var isFirst = index === 0;
+                var isLast = index === _surveyQuestions.length - 1;
+                if (q.is_active) activeSeq++;
+
+                var orderLabel = q.is_active ? ('Câu ' + activeSeq) : 'Đang ẩn';
+
+                // Preview nội dung phụ theo loại câu hỏi
+                var extraPreview = '';
+                if (q.type === 'rating') {
+                    extraPreview = '<div class="d-flex align-items-center gap-1 mt-2 text-warning">'
+                        + '<i class="ti ti-star-filled fs-15"></i><i class="ti ti-star-filled fs-15"></i><i class="ti ti-star-filled fs-15"></i><i class="ti ti-star-filled fs-15"></i><i class="ti ti-star-filled fs-15"></i>'
+                        + '<span class="text-muted fs-12 ms-1.5">Thang đánh giá 1 – 5 sao</span></div>';
+                } else if ((q.type === 'single_choice' || q.type === 'multiple_choice') && Array.isArray(q.options)) {
+                    var optIcon = q.type === 'single_choice' ? 'ti ti-circle' : 'ti ti-square';
+                    extraPreview = '<div class="d-flex flex-wrap gap-1.5 mt-2">'
+                        + q.options.map(function (opt) {
+                            return '<span class="fb-q-option-chip"><i class="' + optIcon + ' fs-12 text-teal"></i>' + _escHtml(opt) + '</span>';
+                        }).join('')
+                        + '</div>';
+                } else if (q.type === 'text') {
+                    var maxLen = q.max_length || 500;
+                    extraPreview = '<div class="d-flex flex-wrap align-items-center gap-2 mt-2 fs-12 text-muted">'
+                        + '<span class="fb-q-option-chip"><i class="ti ti-ruler-2 fs-12 text-blue"></i>Tối đa ' + maxLen + ' ký tự</span>'
+                        + (q.placeholder ? '<span class="text-muted fst-italic">Gợi ý: "' + _escHtml(q.placeholder) + '"</span>' : '')
+                        + '</div>';
+                }
+
+                return '<div class="fb-q-card ' + (q.is_active ? '' : 'is-inactive') + '" data-qid="' + q.id + '">'
+                    + '<div class="d-flex flex-column flex-md-row align-items-start gap-3">'
+                    // Cột thứ tự + mũi tên lên/xuống
+                    + '<div class="fb-q-order-box flex-shrink-0">'
+                    + '<span class="fb-q-order-badge">' + orderLabel + '</span>'
+                    + '<div class="d-flex gap-1">'
+                    + '<button type="button" class="fb-q-move-btn" title="Đẩy lên" ' + (isFirst ? 'disabled' : '') + ' onclick="moveSurveyQuestion(' + q.id + ', -1)"><i class="ti ti-arrow-up fs-14"></i></button>'
+                    + '<button type="button" class="fb-q-move-btn" title="Đẩy xuống" ' + (isLast ? 'disabled' : '') + ' onclick="moveSurveyQuestion(' + q.id + ', 1)"><i class="ti ti-arrow-down fs-14"></i></button>'
+                    + '</div>'
+                    + '</div>'
+                    // Nội dung chính của câu hỏi
+                    + '<div class="flex-grow-1 min-w-0">'
+                    + '<div class="d-flex flex-wrap align-items-center gap-1.5 mb-1.5">'
+                    + '<span class="badge ' + meta.badgeClass + ' fw-semibold fs-11 px-2 py-1"><i class="' + meta.icon + ' me-1"></i>' + meta.label + '</span>'
+                    + (q.is_required
+                        ? '<span class="badge bg-red-lt text-red fw-semibold fs-11 px-2 py-1">Bắt buộc</span>'
+                        : '<span class="badge bg-secondary-lt text-muted fw-semibold fs-11 px-2 py-1">Không bắt buộc</span>')
+                    + (!q.is_active ? '<span class="badge bg-warning-lt text-warning fw-semibold fs-11 px-2 py-1"><i class="ti ti-eye-off me-1"></i>Đang ẩn khỏi App</span>' : '')
+                    + '</div>'
+                    + '<div class="fw-bold text-dark fs-15" style="line-height: 1.4;">' + _escHtml(q.title) + '</div>'
+                    + (q.description ? '<div class="text-muted fs-12.5 mt-1">' + _escHtml(q.description) + '</div>' : '')
+                    + extraPreview
+                    + '</div>'
+                    // Cột công tắc bật/tắt + nút Sửa/Xóa
+                    + '<div class="d-flex flex-row flex-md-column align-items-center align-items-md-end justify-content-between gap-2.5 flex-shrink-0 w-100 w-md-auto pt-2 pt-md-0 border-top border-md-0">'
+                    + '<label class="form-check form-switch d-inline-flex align-items-center gap-2 m-0 cursor-pointer">'
+                    + '<input class="form-check-input m-0" type="checkbox" ' + (q.is_active ? 'checked' : '') + ' onchange="toggleSurveyQuestion(' + q.id + ', this.checked)" style="width: 38px; height: 20px;">'
+                    + '<span class="fs-12 fw-semibold ' + (q.is_active ? 'text-teal' : 'text-muted') + '">' + (q.is_active ? 'Đang bật' : 'Tạm ẩn') + '</span>'
+                    + '</label>'
+                    + '<div class="d-flex align-items-center gap-1.5">'
+                    + '<button type="button" class="btn-action-fb btn-action-vip" onclick="openEditQuestionModal(' + q.id + ')"><i class="ti ti-edit"></i><span>Sửa</span></button>'
+                    + '<button type="button" class="btn-action-fb btn-action-reject" onclick="deleteSurveyQuestion(' + q.id + ')"><i class="ti ti-trash"></i><span>Xóa</span></button>'
+                    + '</div>'
+                    + '</div>'
+                    + '</div>'
+                    + '</div>';
+            }).join('');
+
+            container.innerHTML = html;
+        }
+
+        window.selectSurveyQuestionType = function (type) {
+            document.getElementById('sqType').value = type;
+            document.querySelectorAll('#sqTypeGrid .sq-type-card').forEach(function (card) {
+                if (card.getAttribute('data-type') === type) card.classList.add('active');
+                else card.classList.remove('active');
+            });
+
+            var optSec = document.getElementById('sqOptionsSection');
+            var txtSec = document.getElementById('sqTextSection');
+            var ratSec = document.getElementById('sqRatingSection');
+
+            optSec?.classList.add('d-none');
+            txtSec?.classList.add('d-none');
+            ratSec?.classList.add('d-none');
+
+            if (type === 'single_choice' || type === 'multiple_choice') {
+                optSec?.classList.remove('d-none');
+                var list = document.getElementById('sqOptionsList');
+                if (list && list.children.length === 0) {
+                    addSurveyOptionRow('');
+                    addSurveyOptionRow('');
+                }
+            } else if (type === 'text') {
+                txtSec?.classList.remove('d-none');
+            } else if (type === 'rating') {
+                ratSec?.classList.remove('d-none');
+            }
+        };
+
+        window.addSurveyOptionRow = function (value) {
+            var list = document.getElementById('sqOptionsList');
+            if (!list) return;
+
+            var row = document.createElement('div');
+            row.className = 'sq-option-row d-flex align-items-center gap-1.5';
+
+            var input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'form-control fb-filter-control sq-option-input';
+            input.maxLength = 255;
+            input.placeholder = 'Nhập nội dung đáp án...';
+            input.value = value || '';
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addSurveyOptionRow('');
+                    var inputs = list.querySelectorAll('.sq-option-input');
+                    if (inputs.length > 0) inputs[inputs.length - 1].focus();
+                }
+            });
+
+            var btnUp = document.createElement('button');
+            btnUp.type = 'button';
+            btnUp.className = 'btn btn-sm btn-outline-secondary px-2';
+            btnUp.style.height = '38px';
+            btnUp.title = 'Lên';
+            btnUp.innerHTML = '<i class="ti ti-arrow-up"></i>';
+            btnUp.onclick = function () { moveSurveyOptionRow(row, -1); };
+
+            var btnDown = document.createElement('button');
+            btnDown.type = 'button';
+            btnDown.className = 'btn btn-sm btn-outline-secondary px-2';
+            btnDown.style.height = '38px';
+            btnDown.title = 'Xuống';
+            btnDown.innerHTML = '<i class="ti ti-arrow-down"></i>';
+            btnDown.onclick = function () { moveSurveyOptionRow(row, 1); };
+
+            var btnDel = document.createElement('button');
+            btnDel.type = 'button';
+            btnDel.className = 'btn btn-sm btn-outline-danger px-2';
+            btnDel.style.height = '38px';
+            btnDel.title = 'Xóa đáp án';
+            btnDel.innerHTML = '<i class="ti ti-x"></i>';
+            btnDel.onclick = function () {
+                if (list.children.length <= 2) {
+                    _notifyError('Câu hỏi trắc nghiệm cần tối thiểu 2 đáp án.');
+                    return;
+                }
+                row.remove();
+            };
+
+            row.appendChild(input);
+            row.appendChild(btnUp);
+            row.appendChild(btnDown);
+            row.appendChild(btnDel);
+            list.appendChild(row);
+        };
+
+        function moveSurveyOptionRow(row, dir) {
+            if (!row || !row.parentElement) return;
+            if (dir < 0 && row.previousElementSibling) {
+                row.parentElement.insertBefore(row, row.previousElementSibling);
+            } else if (dir > 0 && row.nextElementSibling) {
+                row.parentElement.insertBefore(row.nextElementSibling, row);
+            }
+        }
+
+        function _showSqError(msg) {
+            var box = document.getElementById('sqErrorBox');
+            if (!box) return;
+            if (!msg) {
+                box.classList.add('d-none');
+                box.textContent = '';
+            } else {
+                box.textContent = msg;
+                box.classList.remove('d-none');
+            }
+        }
+
+        window.openCreateQuestionModal = function () {
+            _showSqError('');
+            document.getElementById('sqId').value = '';
+            document.getElementById('surveyQuestionModalTitle').innerHTML = '<i class="ti ti-clipboard-plus fs-2 me-2"></i><span>Thêm câu hỏi khảo sát mới</span>';
+            document.getElementById('btnSaveSurveyQuestionText').textContent = 'Thêm câu hỏi';
+            document.getElementById('sqTitle').value = '';
+            document.getElementById('sqTitleCounter').textContent = '0/500';
+            document.getElementById('sqDescription').value = '';
+            document.getElementById('sqPlaceholder').value = '';
+            document.getElementById('sqMaxLength').value = 500;
+            document.getElementById('sqIsRequired').checked = true;
+            document.getElementById('sqIsActive').checked = true;
+            document.getElementById('sqOptionsList').innerHTML = '';
+
+            selectSurveyQuestionType('single_choice');
+
+            var modal = _getModalInstance('modalSurveyQuestion');
+            if (modal) modal.show();
+        };
+
+        window.openEditQuestionModal = function (id) {
+            var q = _surveyQuestions.find(function (item) { return Number(item.id) === Number(id); });
+            if (!q) return;
+
+            _showSqError('');
+            document.getElementById('sqId').value = q.id;
+            document.getElementById('surveyQuestionModalTitle').innerHTML = '<i class="ti ti-edit fs-2 me-2"></i><span>Chỉnh sửa câu hỏi khảo sát</span>';
+            document.getElementById('btnSaveSurveyQuestionText').textContent = 'Lưu thay đổi';
+            document.getElementById('sqTitle').value = q.title || '';
+            document.getElementById('sqTitleCounter').textContent = (q.title || '').length + '/500';
+            document.getElementById('sqDescription').value = q.description || '';
+            document.getElementById('sqPlaceholder').value = q.placeholder || '';
+            document.getElementById('sqMaxLength').value = q.max_length || 500;
+            document.getElementById('sqIsRequired').checked = !!q.is_required;
+            document.getElementById('sqIsActive').checked = !!q.is_active;
+
+            var list = document.getElementById('sqOptionsList');
+            list.innerHTML = '';
+            if (Array.isArray(q.options) && q.options.length > 0) {
+                q.options.forEach(function (opt) { addSurveyOptionRow(opt); });
+            }
+
+            selectSurveyQuestionType(q.type || 'text');
+
+            var modal = _getModalInstance('modalSurveyQuestion');
+            if (modal) modal.show();
+        };
+
+        function saveSurveyQuestion() {
+            if (_sqSubmitting) return;
+            _showSqError('');
+
+            var id = document.getElementById('sqId').value;
+            var type = document.getElementById('sqType').value;
+            var title = (document.getElementById('sqTitle').value || '').trim();
+            var description = (document.getElementById('sqDescription').value || '').trim();
+            var placeholder = (document.getElementById('sqPlaceholder').value || '').trim();
+            var maxLength = parseInt(document.getElementById('sqMaxLength').value || '500', 10);
+            var isRequired = document.getElementById('sqIsRequired').checked;
+            var isActive = document.getElementById('sqIsActive').checked;
+
+            if (!title) {
+                _showSqError('Vui lòng nhập nội dung câu hỏi.');
+                return;
+            }
+
+            var options = [];
+            if (type === 'single_choice' || type === 'multiple_choice') {
+                document.querySelectorAll('#sqOptionsList .sq-option-input').forEach(function (inp) {
+                    var v = (inp.value || '').trim();
+                    if (v && options.indexOf(v) === -1) {
+                        options.push(v);
+                    }
+                });
+                if (options.length < 2) {
+                    _showSqError('Câu hỏi trắc nghiệm cần tối thiểu 2 đáp án không trùng lặp.');
+                    return;
+                }
+            }
+
+            var btn = document.getElementById('btnSaveSurveyQuestion');
+            var spinner = btn?.querySelector('.spinner-border');
+            _sqSubmitting = true;
+            if (btn) btn.disabled = true;
+            if (spinner) spinner.classList.remove('d-none');
+
+            var url = id
+                ? `{{ url('/admin/danh-gia-ung-dung/questions') }}/${id}`
+                : `{{ route('admin.app_feedback.questions.store') }}`;
+            var method = id ? 'PUT' : 'POST';
+
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': _csrfToken()
+                },
+                body: JSON.stringify({
+                    title: title,
+                    description: description || null,
+                    type: type,
+                    options: (type === 'single_choice' || type === 'multiple_choice') ? options : null,
+                    placeholder: type === 'text' ? (placeholder || null) : null,
+                    max_length: type === 'text' ? maxLength : null,
+                    is_required: isRequired,
+                    is_active: isActive
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                _sqSubmitting = false;
+                if (btn) btn.disabled = false;
+                if (spinner) spinner.classList.add('d-none');
+
+                if (data.status === 200 || data.success) {
+                    if (id) {
+                        var idx = _surveyQuestions.findIndex(function (item) { return Number(item.id) === Number(id); });
+                        if (idx !== -1 && data.data) _surveyQuestions[idx] = data.data;
+                    } else if (data.data) {
+                        _surveyQuestions.push(data.data);
+                    }
+                    renderSurveyQuestions();
+                    var modal = _getModalInstance('modalSurveyQuestion');
+                    if (modal) modal.hide();
+                    _notifySuccess(data.message || 'Đã lưu câu hỏi khảo sát!');
+                } else {
+                    _showSqError(data.message || 'Không thể lưu câu hỏi.');
+                }
+            })
+            .catch(function () {
+                _sqSubmitting = false;
+                if (btn) btn.disabled = false;
+                if (spinner) spinner.classList.add('d-none');
+                _showSqError('Lỗi kết nối máy chủ. Vui lòng thử lại.');
+            });
+        }
+
+        window.toggleSurveyQuestion = function (id, nextActive) {
+            fetch(`{{ url('/admin/danh-gia-ung-dung/questions') }}/${id}/toggle`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': _csrfToken()
+                },
+                body: JSON.stringify({ is_active: !!nextActive })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 200 || data.success) {
+                    var idx = _surveyQuestions.findIndex(function (item) { return Number(item.id) === Number(id); });
+                    if (idx !== -1 && data.data) _surveyQuestions[idx] = data.data;
+                    renderSurveyQuestions();
+                    _notifySuccess(data.message);
+                } else {
+                    renderSurveyQuestions();
+                    _notifyError(data.message || 'Không thể đổi trạng thái hiển thị.');
+                }
+            })
+            .catch(function () {
+                renderSurveyQuestions();
+                _notifyError('Lỗi kết nối máy chủ.');
+            });
+        };
+
+        window.moveSurveyQuestion = function (id, direction) {
+            if (_sqReordering) return;
+            var idx = _surveyQuestions.findIndex(function (item) { return Number(item.id) === Number(id); });
+            if (idx === -1) return;
+            var targetIdx = idx + direction;
+            if (targetIdx < 0 || targetIdx >= _surveyQuestions.length) return;
+
+            var tmp = _surveyQuestions[idx];
+            _surveyQuestions[idx] = _surveyQuestions[targetIdx];
+            _surveyQuestions[targetIdx] = tmp;
+            renderSurveyQuestions();
+
+            _sqReordering = true;
+            var orderedIds = _surveyQuestions.map(function (q) { return q.id; });
+
+            fetch(`{{ route('admin.app_feedback.questions.reorder') }}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': _csrfToken()
+                },
+                body: JSON.stringify({ ids: orderedIds })
+            })
+            .then(res => res.json())
+            .then(data => {
+                _sqReordering = false;
+                if (data.status === 200 || data.success) {
+                    _notifySuccess(data.message || 'Đã lưu thứ tự mới!');
+                } else {
+                    _notifyError(data.message || 'Không thể lưu thứ tự câu hỏi.');
+                }
+            })
+            .catch(function () {
+                _sqReordering = false;
+                _notifyError('Lỗi kết nối khi lưu thứ tự.');
+            });
+        };
+
+        window.deleteSurveyQuestion = function (id) {
+            var q = _surveyQuestions.find(function (item) { return Number(item.id) === Number(id); });
+            if (!q) return;
+
+            var runDelete = function () {
+                fetch(`{{ url('/admin/danh-gia-ung-dung/questions') }}/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': _csrfToken()
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 200 || data.success) {
+                        _surveyQuestions = _surveyQuestions.filter(function (item) { return Number(item.id) !== Number(id); });
+                        renderSurveyQuestions();
+                        _notifySuccess(data.message || 'Đã xóa câu hỏi.');
+                    } else {
+                        _notifyError(data.message || 'Không thể xóa câu hỏi.');
+                    }
+                })
+                .catch(function () { _notifyError('Lỗi kết nối máy chủ.'); });
+            };
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Xóa câu hỏi này?',
+                    text: 'Câu hỏi "' + q.title + '" sẽ bị xóa khỏi bài khảo sát. Dữ liệu phản hồi người dùng đã nộp trước đó vẫn được bảo toàn nguyên vẹn.',
+                    showCancelButton: true,
+                    confirmButtonColor: '#e11d48',
+                    cancelButtonText: 'Hủy',
+                    confirmButtonText: 'Xác nhận xóa'
+                }).then(function (result) {
+                    if (result.isConfirmed) runDelete();
+                });
+            } else if (confirm('Xác nhận xóa câu hỏi "' + q.title + '"? Dữ liệu phản hồi cũ vẫn được giữ nguyên.')) {
+                runDelete();
+            }
+        };
+
+        window.openSurveyPreviewModal = function () {
+            var body = document.getElementById('surveyPreviewBody');
+            if (!body) return;
+
+            var active = _surveyQuestions.filter(function (q) { return !!q.is_active; });
+            if (active.length === 0) {
+                body.innerHTML = '<div class="text-center py-5 text-muted fs-13">'
+                    + '<i class="ti ti-clipboard-off fs-32 d-block mb-2"></i>'
+                    + 'Hiện không có câu hỏi nào đang bật hiển thị trên App.</div>';
+            } else {
+                var bannerHtml = '<div class="p-3 rounded-3 mb-3 text-white" style="background: linear-gradient(135deg, #1F7A80 0%, #155E63 100%);">'
+                    + '<div class="fw-bold fs-14 mb-1"><i class="ti ti-gift me-1"></i>Thể lệ nhận ưu đãi VIP</div>'
+                    + '<div class="fs-12 opacity-90">• Hoàn thành <strong>' + active.length + ' câu hỏi</strong> góp ý trải nghiệm thực tế và bấm “Gửi đánh giá”.</div>'
+                    + '</div>';
+
+                var cardsHtml = active.map(function (q, idx) {
+                    var reqTag = q.is_required
+                        ? ' <span class="text-danger">*</span>'
+                        : ' <span class="badge bg-secondary-lt text-muted fs-10 ms-1">Không bắt buộc</span>';
+                    var inputHtml = '';
+
+                    if (q.type === 'rating') {
+                        inputHtml = '<div class="d-flex justify-content-around py-2 text-warning fs-24">'
+                            + '<i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i>'
+                            + '</div><div class="text-center fs-11.5 text-teal fw-semibold">Rất hài lòng (5/5 sao)</div>';
+                    } else if (q.type === 'single_choice' || q.type === 'multiple_choice') {
+                        var icon = q.type === 'single_choice' ? 'ti ti-circle' : 'ti ti-square';
+                        inputHtml = (q.type === 'multiple_choice' ? '<div class="fs-11 text-muted mb-1.5">Có thể chọn nhiều đáp án</div>' : '')
+                            + '<div class="d-flex flex-column gap-1.5 mt-1">'
+                            + (q.options || []).map(function (opt) {
+                                return '<div class="d-flex align-items-center gap-2 p-2 rounded-2 border bg-light fs-12.5 text-dark">'
+                                    + '<i class="' + icon + ' text-teal fs-15"></i><span>' + _escHtml(opt) + '</span></div>';
+                            }).join('')
+                            + '</div>';
+                    } else {
+                        var maxLen = q.max_length || 500;
+                        inputHtml = '<div class="p-2.5 rounded-2 border bg-light text-muted fs-12 mt-1" style="min-height: 68px;">'
+                            + _escHtml(q.placeholder || ('Nhập câu trả lời của bạn (tối đa ' + maxLen + ' ký tự)...'))
+                            + '</div><div class="text-end fs-11 text-muted mt-1">0/' + maxLen + '</div>';
+                    }
+
+                    return '<div class="sq-preview-card">'
+                        + '<div class="fw-bold text-dark fs-13.5 mb-1">Câu ' + (idx + 1) + '. ' + _escHtml(q.title) + reqTag + '</div>'
+                        + (q.description ? '<div class="text-muted fs-11.5 mb-2">' + _escHtml(q.description) + '</div>' : '')
+                        + inputHtml
+                        + '</div>';
+                }).join('');
+
+                var btnHtml = '<button type="button" class="btn text-white fw-bold w-100 py-2.5" style="background-color:#1F7A80; border-radius:12px;" disabled><i class="ti ti-send me-1"></i>Gửi đánh giá</button>';
+
+                body.innerHTML = bannerHtml + cardsHtml + btnHtml;
+            }
+
+            var modal = _getModalInstance('modalSurveyPreview');
+            if (modal) modal.show();
+        };
     </script>
 @endpush

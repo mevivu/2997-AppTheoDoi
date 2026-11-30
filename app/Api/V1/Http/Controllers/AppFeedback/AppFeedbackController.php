@@ -8,15 +8,16 @@ use App\Api\V1\Http\Requests\AppFeedback\StoreQuickFeedbackRequest;
 use App\Api\V1\Repositories\AppVersion\AppVersionRepositoryInterface;
 use App\Api\V1\Support\Response;
 use App\Api\V1\Support\UseLog;
-use App\Enums\Feedback\AppFeedbackFeature;
 use App\Enums\Feedback\AppFeedbackStatus;
 use App\Enums\Package\PackageStatus;
 use App\Enums\Package\PackageType;
 use App\Models\AppFeedback;
 use App\Models\Package;
 use App\Models\Setting;
+use App\Services\AppFeedback\AppFeedbackSurveyService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
@@ -27,21 +28,27 @@ class AppFeedbackController extends Controller
     use Response, UseLog;
 
     protected AppVersionRepositoryInterface $appVersionRepository;
+    protected AppFeedbackSurveyService $surveyService;
 
-    public function __construct(AppVersionRepositoryInterface $appVersionRepository)
-    {
+    public function __construct(
+        AppVersionRepositoryInterface $appVersionRepository,
+        AppFeedbackSurveyService $surveyService
+    ) {
         $this->middleware('auth:api')->only(['myStatus', 'store']);
         $this->appVersionRepository = $appVersionRepository;
+        $this->surveyService = $surveyService;
     }
 
     /**
-     * Lấy thông tin cấu hình form đánh giá, trạng thái hiện tại của người dùng và link cửa hàng
+     * Lấy thông tin cấu hình form đánh giá (câu hỏi động từ CMS), trạng thái hiện tại của người dùng và link cửa hàng
      */
     public function myStatus(Request $request): JsonResponse
     {
         try {
             $user = $request->user();
             $rewardPackage = $this->resolveRewardPackage();
+            $surveyQuestions = $this->surveyService->getActiveQuestionsForApi();
+            $legacyFeatureOptions = $this->surveyService->getLegacyFavoriteFeatureOptions();
 
             $androidVersion = $this->appVersionRepository->findActiveVersion('user', 'android');
             $iosVersion = $this->appVersionRepository->findActiveVersion('user', 'ios');
@@ -55,8 +62,9 @@ class AppFeedbackController extends Controller
             return $this->jsonResponseSuccess([
                 'user_id' => $user->id,
                 'email' => $user->decrypted_email,
+                'survey_questions' => $surveyQuestions,
                 'questions' => [
-                    'favorite_feature_options' => AppFeedbackFeature::options(),
+                    'favorite_feature_options' => $legacyFeatureOptions,
                 ],
                 'reward_package' => $rewardPackage ? [
                     'id' => $rewardPackage->id,
@@ -77,7 +85,7 @@ class AppFeedbackController extends Controller
     }
 
     /**
-     * Gửi đánh giá Chăm Con 360
+     * Gửi đánh giá Chăm Con 360 (hỗ trợ cả câu hỏi động `answers` và tương thích ngược bản App cũ)
      */
     public function store(StoreAppFeedbackRequest $request): JsonResponse
     {
@@ -94,37 +102,48 @@ class AppFeedbackController extends Controller
                 return $this->jsonResponseError('Tài khoản của bạn đã nhận ưu đãi gói VIP từ chương trình đánh giá.', 400);
             }
 
+            $activeQuestions = $this->surveyService->getActiveQuestions();
+            $normalized = $this->surveyService->validateAndNormalizeSubmission($request, $activeQuestions);
+
             $existingPending = AppFeedback::vipSurvey()
                 ->where('user_id', $user->id)
                 ->where('status', AppFeedbackStatus::PENDING->value)
                 ->latest('id')
                 ->first();
 
+            $payload = [
+                'feedback_type' => AppFeedback::TYPE_VIP_SURVEY,
+                'email' => $user->decrypted_email,
+                'rating' => $normalized['rating'],
+                'favorite_feature' => $normalized['favorite_feature'],
+                'improvement_feedback' => $normalized['improvement_feedback'],
+                'answers' => $normalized['answers'],
+            ];
+
             if ($existingPending) {
-                $existingPending->update([
-                    'feedback_type' => AppFeedback::TYPE_VIP_SURVEY,
-                    'email' => $user->decrypted_email,
-                    'rating' => (int) $request->input('rating'),
-                    'favorite_feature' => $request->input('favorite_feature'),
-                    'improvement_feedback' => trim($request->input('improvement_feedback')),
-                ]);
+                $existingPending->update($payload);
                 $feedback = $existingPending->fresh();
             } else {
-                $feedback = AppFeedback::create([
-                    'feedback_type' => AppFeedback::TYPE_VIP_SURVEY,
+                $feedback = AppFeedback::create(array_merge($payload, [
                     'user_id' => $user->id,
-                    'email' => $user->decrypted_email,
-                    'rating' => (int) $request->input('rating'),
-                    'favorite_feature' => $request->input('favorite_feature'),
-                    'improvement_feedback' => trim($request->input('improvement_feedback')),
                     'status' => AppFeedbackStatus::PENDING->value,
-                ]);
+                ]));
             }
 
             return $this->jsonResponseSuccess(
                 $this->formatFeedback($feedback),
                 __('Gửi đánh giá thành công! Cảm ơn bạn đã chia sẻ trải nghiệm cùng Chăm Con 360.')
             );
+        } catch (ValidationException $e) {
+            $errors = $e->errors();
+            $firstMessage = collect($errors)->flatten()->first() ?: __('Vui lòng hoàn thành đầy đủ câu hỏi khảo sát.');
+
+            return response()->json([
+                'status' => 422,
+                'message' => $firstMessage,
+                'message_validate' => $errors,
+                'errors' => $errors,
+            ], 422);
         } catch (Throwable $e) {
             $this->logError('Store app feedback failed:', $e);
             return $this->jsonResponseError($e->getMessage(), 500);
@@ -188,9 +207,10 @@ class AppFeedbackController extends Controller
             'id' => $feedback->id,
             'user_id' => $feedback->user_id,
             'email' => $feedback->email,
-            'rating' => (int) $feedback->rating,
+            'rating' => $feedback->rating !== null ? (int) $feedback->rating : null,
             'favorite_feature' => $feedback->favorite_feature,
             'improvement_feedback' => $feedback->improvement_feedback,
+            'answers' => $feedback->resolved_answers,
             'status' => $feedback->status?->value ?? AppFeedbackStatus::PENDING->value,
             'status_label' => $feedback->status?->label() ?? __('Chờ duyệt'),
             'granted_package' => $feedback->grantedPackage ? [

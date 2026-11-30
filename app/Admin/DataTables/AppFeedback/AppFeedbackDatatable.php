@@ -59,7 +59,7 @@ class AppFeedbackDatatable extends BaseDataTable
             }
         }
 
-        // 4. Lọc theo Từ khóa (User ID, Email, Họ tên, hoặc Nội dung góp ý)
+        // 4. Lọc theo Từ khóa (User ID, Email, Họ tên, Nội dung góp ý hoặc Câu trả lời động)
         $keyword = trim((string) request('filter_keyword', ''));
         if ($keyword !== '') {
             $cleanId = ltrim($keyword, '#');
@@ -69,6 +69,8 @@ class AppFeedbackDatatable extends BaseDataTable
                 }
                 $sub->orWhere('email', 'like', "%{$keyword}%")
                     ->orWhere('improvement_feedback', 'like', "%{$keyword}%")
+                    ->orWhere('favorite_feature', 'like', "%{$keyword}%")
+                    ->orWhere('answers', 'like', "%{$keyword}%")
                     ->orWhereHas('user', function ($uQuery) use ($keyword) {
                         $uQuery->where('fullname', 'like', "%{$keyword}%");
                     });
@@ -102,6 +104,11 @@ class AppFeedbackDatatable extends BaseDataTable
                         . '<i class="ti ti-mood-sad fs-14"></i>' . __('Chưa hài lòng')
                         . '</span>';
                 }
+                if ($feedback->rating === null || (int) $feedback->rating < 1) {
+                    return '<span class="badge bg-secondary-lt text-muted fw-semibold fs-11 px-2 py-1">'
+                        . __('Không chấm sao')
+                        . '</span>';
+                }
                 $rating = max(1, min(5, (int) $feedback->rating));
                 $starsHtml = '';
                 for ($i = 1; $i <= 5; $i++) {
@@ -119,13 +126,39 @@ class AppFeedbackDatatable extends BaseDataTable
                         . '<i class="ti ti-message-report me-1"></i>' . __('Góp ý chưa hài lòng')
                         . '</span>';
                 }
+                if ($feedback->favorite_feature === null || trim((string) $feedback->favorite_feature) === '') {
+                    return '<span class="text-muted fs-12">—</span>';
+                }
                 return '<span class="badge bg-teal-lt text-teal fw-semibold px-2.5 py-1.5 fs-12 text-wrap text-start" style="line-height: 1.4;">'
                     . '<i class="ti ti-check me-1"></i>' . e($feedback->favorite_feature)
                     . '</span>';
             },
             'improvement_feedback' => function (AppFeedback $feedback) {
+                $answers = $feedback->resolved_answers;
+                $totalAnswers = count($answers);
+                $text = $feedback->improvement_feedback !== null && trim((string) $feedback->improvement_feedback) !== ''
+                    ? e($feedback->improvement_feedback)
+                    : '<span class="text-muted fst-italic fs-12">' . __('(Xem chi tiết các câu trả lời)') . '</span>';
+
+                $extraBadge = '';
+                if (!$feedback->isQuickFeedback() && $totalAnswers > 0) {
+                    $hasDynamicExtras = $totalAnswers > 3 || ($feedback->rating === null) || ($feedback->favorite_feature === null);
+                    if ($hasDynamicExtras) {
+                        $extraCount = max(0, $totalAnswers - 3);
+                        $label = $extraCount > 0
+                            ? __('+:count câu khác (Tổng :total câu)', ['count' => $extraCount, 'total' => $totalAnswers])
+                            : __('Xem đủ :total câu hỏi', ['total' => $totalAnswers]);
+                        $extraBadge = '<div class="mt-1.5">'
+                            . '<button type="button" class="btn btn-sm py-0.5 px-2 fs-11 fw-semibold bg-indigo-lt text-indigo border-0 rounded-2" '
+                            . 'onclick="openFeedbackDetailModal(' . (int) $feedback->id . ')">'
+                            . '<i class="ti ti-list-details me-1"></i>' . e($label)
+                            . '</button></div>';
+                    }
+                }
+
                 return '<div class="text-dark fs-13" style="max-width: 340px; white-space: pre-wrap; word-break: break-word; line-height: 1.45;">'
-                    . e($feedback->improvement_feedback)
+                    . $text
+                    . $extraBadge
                     . '</div>';
             },
             'created_at' => function (AppFeedback $feedback) {

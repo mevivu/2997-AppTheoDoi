@@ -3,9 +3,19 @@
     $status = $feedback->status ?? AppFeedbackStatus::PENDING;
     $fullname = $feedback->user?->fullname ?? ('User #' . $feedback->user_id);
     $email = $feedback->email ?: ($feedback->user?->decrypted_email ?? '-');
+    $answerCount = count($feedback->resolved_answers);
 @endphp
 
 <div class="dt-action-feedback-group">
+    {{-- Nút Xem chi tiết toàn bộ câu hỏi & câu trả lời --}}
+    <button type="button"
+            class="btn-action-fb btn-action-detail"
+            onclick="openFeedbackDetailModal({{ $feedback->id }})"
+            title="{{ __('Xem chi tiết toàn bộ bài khảo sát (:count câu)', ['count' => $answerCount]) }}">
+        <i class="ti ti-eye"></i>
+        <span>{{ __('Chi tiết') }}</span>
+    </button>
+
     @if ($status !== AppFeedbackStatus::VIP_GRANTED)
         @if (!$feedback->isQuickFeedback() && $feedback->user_id)
             {{-- Nút Duyệt & Cấp VIP (chỉ áp dụng cho Khảo sát VIP, không áp dụng cho Góp ý chưa hài lòng) --}}
@@ -15,7 +25,8 @@
                     data-userid="{{ $feedback->user_id }}"
                     data-fullname="{{ $fullname }}"
                     data-email="{{ $email }}"
-                    data-rating="{{ $feedback->rating }}"
+                    data-rating="{{ $feedback->rating ?? '' }}"
+                    data-answers-count="{{ $answerCount }}"
                     data-feature="{{ $feedback->favorite_feature }}"
                     onclick="openGrantVipModal(this)"
                     title="{{ __('Duyệt & Cấp gói VIP cho User ID này') }}">

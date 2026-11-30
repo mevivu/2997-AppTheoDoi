@@ -1149,16 +1149,6 @@ Route::group(['middleware' => 'admin.auth.admin:admin'], function () {
 
     Route::get('/dashboard', [App\Admin\Http\Controllers\Dashboard\DashboardController::class, 'index'])->name('dashboard');
 
-    // Form Đánh Giá Chăm Con 360 & Nâng cấp gói VIP
-    Route::controller(App\Admin\Http\Controllers\AppFeedback\AppFeedbackController::class)
-        ->prefix('/danh-gia-ung-dung')
-        ->as('app_feedback.')
-        ->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::post('/reward-package', 'updateRewardPackage')->name('update_reward_package');
-            Route::post('/grant-vip/{id}', 'grantVip')->name('grant_vip');
-            Route::post('/status/{id}', 'updateStatus')->name('update_status');
-        });
 
     //auth
     Route::controller(App\Admin\Http\Controllers\Auth\ProfileController::class)
@@ -1459,15 +1449,24 @@ Route::group(['middleware' => 'admin.auth.admin:admin'], function () {
             });
         });
 
-    // Form Đánh Giá Chăm Con 360 & Nâng cấp gói VIP
+    // Form Đánh Giá Chăm Con 360 & Nâng cấp gói VIP + Quản lý câu hỏi khảo sát động
     Route::controller(App\Admin\Http\Controllers\AppFeedback\AppFeedbackController::class)
         ->prefix('/danh-gia-ung-dung')
         ->as('app_feedback.')
         ->group(function () {
             Route::get('/', 'index')->name('index');
+            Route::get('/detail/{id}', 'showDetail')->name('detail');
             Route::post('/reward-package', 'updateRewardPackage')->name('update_reward_package');
             Route::post('/grant-vip/{id}', 'grantVip')->name('grant_vip');
             Route::post('/status/{id}', 'updateStatus')->name('update_status');
+
+            // Quản lý câu hỏi khảo sát động trên CMS
+            Route::get('/questions', 'listQuestions')->name('questions.index');
+            Route::post('/questions', 'storeQuestion')->name('questions.store');
+            Route::put('/questions/{id}', 'updateQuestion')->name('questions.update');
+            Route::delete('/questions/{id}', 'destroyQuestion')->name('questions.destroy');
+            Route::post('/questions/{id}/toggle', 'toggleQuestion')->name('questions.toggle');
+            Route::post('/questions/reorder', 'reorderQuestions')->name('questions.reorder');
         });
 
     //auth
