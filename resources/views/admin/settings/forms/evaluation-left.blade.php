@@ -1,5 +1,25 @@
 @php
     $items = [
+        'app_tour' => [
+            'key' => 'app_tour',
+            'name' => 'Video Giới Thiệu App (Tour)',
+            'short' => 'App Tour',
+            'icon' => 'ti ti-device-mobile-play',
+            'badge_class' => 'bg-teal text-white',
+            'border_class' => 'border-primary-subtle',
+            'bg_light' => '#eef8f8',
+            'theme_color' => '#1f7a80',
+            'desc' => 'Video tour lướt nhanh các chức năng chính của ứng dụng hiển thị tại Màn hình chính. Để trống link video để tự ẩn thẻ trên App.',
+            'video_key' => 'app_intro_tour_video',
+            'desc_key' => 'app_intro_tour_desc',
+            'title_key' => 'app_intro_tour_title',
+            'video' => $settings->firstWhere('setting_key', 'app_intro_tour_video'),
+            'desc_setting' => $settings->firstWhere('setting_key', 'app_intro_tour_desc'),
+            'title_setting' => $settings->firstWhere('setting_key', 'app_intro_tour_title'),
+            'video_section_title' => '1. Video giới thiệu chức năng App (Cloudflare R2 / YouTube)',
+            'article_section_title' => '2. Tiêu đề & Mô tả tính năng hiển thị trên App',
+            'desc_label' => 'Nội dung mô tả các chức năng chính của ứng dụng',
+        ],
         'eq' => [
             'key' => 'eq',
             'name' => 'Đánh giá Cảm xúc (EQ)',
@@ -10,6 +30,8 @@
             'bg_light' => '#fff1f2',
             'theme_color' => '#e11d48',
             'desc' => 'Đo lường năng lực nhận diện, thấu hiểu và quản lý cảm xúc của trẻ.',
+            'video_key' => 'evaluation_guide_video_eq',
+            'desc_key' => 'evaluation_guide_desc_eq',
             'video' => $settings->firstWhere('setting_key', 'evaluation_guide_video_eq'),
             'desc_setting' => $settings->firstWhere('setting_key', 'evaluation_guide_desc_eq'),
         ],
@@ -23,6 +45,8 @@
             'bg_light' => '#f0f9ff',
             'theme_color' => '#0284c7',
             'desc' => 'Đo lường bản lĩnh, ý chí kiên trì và cách vượt qua trở ngại, nghịch cảnh.',
+            'video_key' => 'evaluation_guide_video_aq',
+            'desc_key' => 'evaluation_guide_desc_aq',
             'video' => $settings->firstWhere('setting_key', 'evaluation_guide_video_aq'),
             'desc_setting' => $settings->firstWhere('setting_key', 'evaluation_guide_desc_aq'),
         ],
@@ -36,6 +60,8 @@
             'bg_light' => '#f5f3ff',
             'theme_color' => '#7c3aed',
             'desc' => 'Đánh giá tư duy logic, nhận thức không gian và năng lực phân tích của trẻ.',
+            'video_key' => 'evaluation_guide_video_iq',
+            'desc_key' => 'evaluation_guide_desc_iq',
             'video' => $settings->firstWhere('setting_key', 'evaluation_guide_video_iq'),
             'desc_setting' => $settings->firstWhere('setting_key', 'evaluation_guide_desc_iq'),
         ],
@@ -49,6 +75,8 @@
             'bg_light' => '#f8fafc',
             'theme_color' => '#64748b',
             'desc' => 'Video và bài viết hướng dẫn dự phòng nếu một bài đánh giá chưa được cấu hình riêng.',
+            'video_key' => 'evaluation_guide_video',
+            'desc_key' => 'evaluation_guide_note',
             'video' => $settings->firstWhere('setting_key', 'evaluation_guide_video'),
             'desc_setting' => $settings->firstWhere('setting_key', 'evaluation_guide_note'),
         ],
@@ -63,8 +91,8 @@
                 <i class="ti ti-video fs-5"></i>
             </span>
             <div>
-                <h4 class="mb-0 fw-bold fs-16 text-dark">{{ __('Cấu hình Video & Hướng Dẫn Từng Loại Đánh Giá') }}</h4>
-                <p class="text-muted fs-13 mb-0">{{ __('Tách riêng video và bài viết hướng dẫn (soạn thảo chi tiết) cho EQ, AQ, IQ hiển thị trên App') }}</p>
+                <h4 class="mb-0 fw-bold fs-16 text-dark">{{ __('Cấu hình Video Giới Thiệu App & Hướng Dẫn Đánh Giá') }}</h4>
+                <p class="text-muted fs-13 mb-0">{{ __('Quản lý video tour giới thiệu tính năng ở Màn hình chính và video/bài viết hướng dẫn riêng cho EQ, AQ, IQ trên App') }}</p>
             </div>
         </div>
         <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-12 px-2 py-1">
@@ -97,12 +125,16 @@
             @foreach($items as $tKey => $item)
                 @php
                     $vSetting = $item['video'];
-                    $vKey = $vSetting ? $vSetting->setting_key : ($tKey === 'common' ? 'evaluation_guide_video' : "evaluation_guide_video_{$tKey}");
+                    $vKey = $vSetting ? $vSetting->setting_key : $item['video_key'];
                     $vVal = $vSetting ? $vSetting->plain_value : '';
 
                     $descSetting = $item['desc_setting'];
-                    $descKey = $descSetting ? $descSetting->setting_key : ($tKey === 'common' ? 'evaluation_guide_note' : "evaluation_guide_desc_{$tKey}");
+                    $descKey = $descSetting ? $descSetting->setting_key : $item['desc_key'];
                     $descVal = $descSetting ? $descSetting->plain_value : '';
+
+                    $titleSetting = $item['title_setting'] ?? null;
+                    $titleKey = $titleSetting ? $titleSetting->setting_key : ($item['title_key'] ?? null);
+                    $titleVal = $titleSetting ? $titleSetting->plain_value : '';
                 @endphp
 
                 <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}"
@@ -132,7 +164,7 @@
                         <div class="card-header bg-white py-2 px-3 border-bottom d-flex align-items-center justify-content-between">
                             <span class="fw-bold fs-14 text-dark d-flex align-items-center gap-1">
                                 <i class="ti ti-movie fs-5 text-primary"></i>
-                                <span>1. Video hướng dẫn (Cloudflare R2 / YouTube)</span>
+                                <span>{{ $item['video_section_title'] ?? '1. Video hướng dẫn (Cloudflare R2 / YouTube)' }}</span>
                             </span>
                             <span id="video_type_badge_{{ $tKey }}" class="badge bg-secondary-subtle text-secondary fs-11">
                                 <i class="ti ti-circle-x me-1"></i>Chưa nhận diện
@@ -285,23 +317,37 @@
                         </div>
                     </div>
 
-                    {{-- 2. BÀI VIẾT HƯỚNG DẪN ĐÁNH GIÁ (TRÌNH SOẠN THẢO BÀI VIẾT) --}}
+                    {{-- 2. BÀI VIẾT HƯỚNG DẪN / MÔ TẢ (TRÌNH SOẠN THẢO BÀI VIẾT) --}}
                     <div class="card border rounded-3 mb-3 shadow-2xs">
                         <div class="card-header bg-white py-2 px-3 border-bottom d-flex align-items-center justify-content-between">
                             <span class="fw-bold fs-14 text-dark d-flex align-items-center gap-1">
                                 <i class="ti ti-article fs-5 text-primary"></i>
-                                <span>2. Bài viết hướng dẫn đánh giá (Soạn thảo chi tiết hiển thị trên App)</span>
+                                <span>{{ $item['article_section_title'] ?? '2. Bài viết hướng dẫn đánh giá (Soạn thảo chi tiết hiển thị trên App)' }}</span>
                             </span>
                             <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-11">
                                 <i class="ti ti-edit me-1"></i>Trình soạn thảo bài viết
                             </span>
                         </div>
                         <div class="card-body p-3">
+                            @if(!empty($titleKey))
+                                <div class="mb-3">
+                                    <label for="{{ $titleKey }}" class="form-label fw-semibold fs-13 mb-1">
+                                        <i class="ti ti-heading text-primary me-1"></i>
+                                        {{ __('Tiêu đề hiển thị trên thẻ Màn hình chính & trang xem video') }}
+                                    </label>
+                                    <input type="text"
+                                           class="form-control"
+                                           id="{{ $titleKey }}"
+                                           name="{{ $titleKey }}"
+                                           value="{{ $titleVal }}"
+                                           placeholder="Ví dụ: Khám phá Chăm Con 360">
+                                </div>
+                            @endif
                             <div class="mb-2">
                                 <label for="{{ $descKey }}" class="form-label fw-semibold fs-13 d-flex align-items-center justify-content-between mb-2">
                                     <span>
                                         <i class="ti ti-file-text text-primary me-1"></i>
-                                        Nội dung bài viết hướng dẫn {{ $item['name'] }}
+                                        {{ $item['desc_label'] ?? ('Nội dung bài viết hướng dẫn ' . $item['name']) }}
                                         <span class="text-danger">*</span>
                                     </span>
                                     <span class="text-muted fs-12 fw-normal">Hỗ trợ tiêu đề, định dạng in đậm, danh sách, hình ảnh,...</span>
@@ -309,9 +355,9 @@
                                 <textarea class="ckeditor visually-hidden"
                                           id="{{ $descKey }}"
                                           name="{{ $descKey }}"
-                                          placeholder="Soạn nội dung bài viết hướng dẫn đánh giá {{ $item['name'] }}...">{{ $descVal }}</textarea>
+                                          placeholder="Soạn nội dung hiển thị cho {{ $item['name'] }}...">{{ $descVal }}</textarea>
                                 <div class="form-text fs-12 text-muted mt-2">
-                                    {{ __('Nội dung bài viết được định dạng đầy đủ và hiển thị trực quan bên dưới video hướng dẫn trên ứng dụng di động cho phụ huynh đọc.') }}
+                                    {{ __('Nội dung bài viết được định dạng đầy đủ và hiển thị trực quan bên dưới video trên ứng dụng di động cho phụ huynh đọc.') }}
                                 </div>
                             </div>
                         </div>
@@ -329,6 +375,18 @@
      * Hỗ trợ Cloudflare R2 Direct Upload & YouTube Embed Parser cho từng loại (EQ, AQ, IQ, Fallback)
      */
     const VideoUploadManager = {
+        videoKeyMap: {
+            app_tour: 'app_intro_tour_video',
+            eq: 'evaluation_guide_video_eq',
+            aq: 'evaluation_guide_video_aq',
+            iq: 'evaluation_guide_video_iq',
+            common: 'evaluation_guide_video',
+        },
+
+        getMainKey: function(type) {
+            return this.videoKeyMap[type] || ('evaluation_guide_video_' + type);
+        },
+
         // Trích xuất YouTube Video ID từ nhiều định dạng URL
         extractYouTubeId: function(url) {
             if (!url) return null;
@@ -409,7 +467,7 @@
 
         // Khi thay đổi giá trị trong tab YouTube
         handleCustomUrlChange: function(type, val) {
-            const mainKey = (type === 'common') ? 'evaluation_guide_video' : 'evaluation_guide_video_' + type;
+            const mainKey = VideoUploadManager.getMainKey(type);
             const mainInput = document.getElementById(mainKey);
             if (mainInput) {
                 mainInput.value = val;
@@ -419,7 +477,7 @@
 
         // Sao chép link video
         copyUrl: function(type) {
-            const mainKey = (type === 'common') ? 'evaluation_guide_video' : 'evaluation_guide_video_' + type;
+            const mainKey = VideoUploadManager.getMainKey(type);
             const mainInput = document.getElementById(mainKey);
             if (!mainInput || !mainInput.value) {
                 alert('Chưa có link video để sao chép.');
@@ -437,7 +495,7 @@
         // Xóa link video
         clearVideo: function(type) {
             if (confirm('Bạn có chắc chắn muốn xóa video này?')) {
-                const mainKey = (type === 'common') ? 'evaluation_guide_video' : 'evaluation_guide_video_' + type;
+                const mainKey = VideoUploadManager.getMainKey(type);
                 const mainInput = document.getElementById(mainKey);
                 const customInput = document.getElementById('custom_video_url_input_' + type);
                 const fileInput = document.getElementById('r2_video_file_input_' + type);
@@ -459,7 +517,7 @@
                 navigator.clipboard.readText().then(text => {
                     if (text) {
                         const customInput = document.getElementById('custom_video_url_input_' + type);
-                        const mainKey = (type === 'common') ? 'evaluation_guide_video' : 'evaluation_guide_video_' + type;
+                        const mainKey = VideoUploadManager.getMainKey(type);
                         const mainInput = document.getElementById(mainKey);
                         if (customInput) customInput.value = text;
                         if (mainInput) mainInput.value = text;
@@ -499,7 +557,7 @@
             const filesizeText = document.getElementById('r2_upload_filesize_' + type);
             const badge = document.getElementById('r2_upload_badge_' + type);
             const errorMsg = document.getElementById('r2_upload_error_msg_' + type);
-            const mainKey = (type === 'common') ? 'evaluation_guide_video' : 'evaluation_guide_video_' + type;
+            const mainKey = VideoUploadManager.getMainKey(type);
             const mainInput = document.getElementById(mainKey);
             const customInput = document.getElementById('custom_video_url_input_' + type);
             const uploadEndpoint = '{{ route("admin.setting.upload_video") }}';
@@ -687,7 +745,7 @@
 
         // Khởi tạo kéo thả và preview ban đầu cho tất cả các loại
         init: function() {
-            const types = ['eq', 'aq', 'iq', 'common'];
+            const types = Object.keys(this.videoKeyMap);
             const self = this;
 
             types.forEach(function(type) {
@@ -720,7 +778,7 @@
                 }
 
                 // Render Preview ban đầu
-                const mainKey = (type === 'common') ? 'evaluation_guide_video' : 'evaluation_guide_video_' + type;
+                const mainKey = VideoUploadManager.getMainKey(type);
                 const mainInput = document.getElementById(mainKey);
                 if (mainInput && mainInput.value) {
                     self.renderPreview(type, mainInput.value);

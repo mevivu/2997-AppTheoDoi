@@ -20,8 +20,8 @@
             <x-admin.page-header
                 class="mb-4"
                 icon="clipboard-check"
-                :title="__('Cài đặt Đánh giá')"
-                :subtitle="__('Cấu hình video hướng dẫn, lưu ý và thông tin chuẩn hóa cho các bài đánh giá (IQ, EQ, AQ, PQ)')"
+                :title="__('Cài đặt Đánh giá & Video')"
+                :subtitle="__('Cấu hình video giới thiệu chức năng App ở Màn hình chính và video hướng dẫn, lưu ý cho các bài đánh giá (IQ, EQ, AQ, PQ)')"
                 :back-route="route('admin.dashboard')"
             />
 
