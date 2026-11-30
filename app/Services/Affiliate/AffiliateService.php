@@ -134,6 +134,78 @@ class AffiliateService implements AffiliateServiceInterface
     }
 
     /**
+     * Chuẩn hóa an toàn giá trị số đọc từ bảng settings (xử lý cả chuỗi định dạng 1,000 VND / 12.5% / 12,5).
+     */
+    public static function parseNumericSetting(mixed $raw, float $default, bool $allowDecimal = false): float
+    {
+        if ($raw === null) {
+            return $default;
+        }
+
+        if (is_int($raw) || is_float($raw)) {
+            return (float) $raw;
+        }
+
+        $str = trim((string) $raw);
+        if ($str === '') {
+            return $default;
+        }
+
+        // Bỏ ký tự tiền tệ, phần trăm và khoảng trắng
+        $str = preg_replace('/\b(?:vnđ|vnd|đ)\b/iu', '', $str) ?? $str;
+        $str = str_replace(['%', 'đ', 'Đ', ' ', "\u{00A0}"], '', $str);
+        $str = trim($str);
+
+        if ($str === '') {
+            return $default;
+        }
+
+        if (!$allowDecimal) {
+            // Chỉ bỏ phần thập phân .0 / .00 chuẩn DB DECIMAL (VD: "1000.00" hoặc "1,000.00" -> "1000"),
+            // KHÔNG bao giờ cắt nhóm nghìn 3 chữ số (VD: "1,000" hoặc "1.000").
+            if (preg_match('/^\d[\d,]*\.0{1,2}$/', $str)) {
+                $str = preg_replace('/\.0{1,2}$/', '', $str) ?? $str;
+            }
+            $digits = preg_replace('/\D/', '', $str) ?? '';
+            return $digits === '' ? $default : (float) $digits;
+        }
+
+        // Cho phép số thập phân (VD: % hoa hồng 12.5 hoặc 12,5), nhưng vẫn xử lý nhóm nghìn 1,000 / 1.000.000
+        if (preg_match('/^\d+(?:[.,]\d{3})+$/', $str)) {
+            $normalized = str_replace([',', '.'], '', $str);
+            return is_numeric($normalized) ? (float) $normalized : $default;
+        }
+
+        if (preg_match('/^\d+[.,]\d{1,2}$/', $str)) {
+            $normalized = str_replace(',', '.', $str);
+            return is_numeric($normalized) ? (float) $normalized : $default;
+        }
+
+        $normalized = preg_replace('/[^0-9.]/', '', str_replace(',', '.', $str)) ?? '';
+        return is_numeric($normalized) ? (float) $normalized : $default;
+    }
+
+    /**
+     * Định dạng tỷ lệ % hoa hồng gọn gàng (20.0 -> "20%", 12.5 -> "12.5%").
+     */
+    public function formatCommissionPercent(float $percent): string
+    {
+        if (abs($percent - round($percent)) < 0.0001) {
+            return ((int) round($percent)) . '%';
+        }
+
+        return rtrim(rtrim(number_format($percent, 2, '.', ''), '0'), '.') . '%';
+    }
+
+    /**
+     * Định dạng tiền tệ VNĐ ngắn gọn (1000 -> "1.000đ").
+     */
+    public function formatCurrencyVnd(float $amount): string
+    {
+        return number_format($amount, 0, ',', '.') . 'đ';
+    }
+
+    /**
      * Lấy toàn bộ cấu hình 4 cấp bậc mẹ giới thiệu từ CSDL (Doanh số, User F1, % CK hoa hồng, Thưởng user mới)
      *
      * @return array
@@ -151,28 +223,28 @@ class AffiliateService implements AffiliateServiceInterface
 
         return [
             'sales' => [
-                'bronze' => (float) ($settings['affiliate_sales_bronze'] ?? 0),
-                'silver' => (float) ($settings['affiliate_sales_silver'] ?? 10000000),
-                'gold' => (float) ($settings['affiliate_sales_gold'] ?? 15000000),
-                'diamond' => (float) ($settings['affiliate_sales_diamond'] ?? 20000000),
+                'bronze' => self::parseNumericSetting($settings['affiliate_sales_bronze'] ?? null, 0),
+                'silver' => self::parseNumericSetting($settings['affiliate_sales_silver'] ?? null, 10000000),
+                'gold' => self::parseNumericSetting($settings['affiliate_sales_gold'] ?? null, 15000000),
+                'diamond' => self::parseNumericSetting($settings['affiliate_sales_diamond'] ?? null, 20000000),
             ],
             'users' => [
-                'bronze' => (int) ($settings['affiliate_users_bronze'] ?? 0),
-                'silver' => (int) ($settings['affiliate_users_silver'] ?? 6000),
-                'gold' => (int) ($settings['affiliate_users_gold'] ?? 8000),
-                'diamond' => (int) ($settings['affiliate_users_diamond'] ?? 10000),
+                'bronze' => (int) round(self::parseNumericSetting($settings['affiliate_users_bronze'] ?? null, 0)),
+                'silver' => (int) round(self::parseNumericSetting($settings['affiliate_users_silver'] ?? null, 6000)),
+                'gold' => (int) round(self::parseNumericSetting($settings['affiliate_users_gold'] ?? null, 8000)),
+                'diamond' => (int) round(self::parseNumericSetting($settings['affiliate_users_diamond'] ?? null, 10000)),
             ],
             'commissions' => [
-                'bronze' => (float) ($settings['affiliate_commission_bronze'] ?? 10),
-                'silver' => (float) ($settings['affiliate_commission_silver'] ?? 30),
-                'gold' => (float) ($settings['affiliate_commission_gold'] ?? 40),
-                'diamond' => (float) ($settings['affiliate_commission_diamond'] ?? 50),
+                'bronze' => self::parseNumericSetting($settings['affiliate_commission_bronze'] ?? null, 10, true),
+                'silver' => self::parseNumericSetting($settings['affiliate_commission_silver'] ?? null, 30, true),
+                'gold' => self::parseNumericSetting($settings['affiliate_commission_gold'] ?? null, 40, true),
+                'diamond' => self::parseNumericSetting($settings['affiliate_commission_diamond'] ?? null, 50, true),
             ],
             'rewards_user' => [
-                'bronze' => (float) ($settings['affiliate_reward_user_bronze'] ?? 1000),
-                'silver' => (float) ($settings['affiliate_reward_user_silver'] ?? 3000),
-                'gold' => (float) ($settings['affiliate_reward_user_gold'] ?? 4000),
-                'diamond' => (float) ($settings['affiliate_reward_user_diamond'] ?? 5000),
+                'bronze' => self::parseNumericSetting($settings['affiliate_reward_user_bronze'] ?? null, 1000),
+                'silver' => self::parseNumericSetting($settings['affiliate_reward_user_silver'] ?? null, 3000),
+                'gold' => self::parseNumericSetting($settings['affiliate_reward_user_gold'] ?? null, 4000),
+                'diamond' => self::parseNumericSetting($settings['affiliate_reward_user_diamond'] ?? null, 5000),
             ],
         ];
     }
@@ -185,6 +257,295 @@ class AffiliateService implements AffiliateServiceInterface
     public function getRankSalesThresholds(): array
     {
         return $this->getRankThresholds()['sales'];
+    }
+
+    /**
+     * Lấy danh sách cấu hình chuẩn hóa 4 cấp bậc (1..4) trực tiếp từ CMS settings
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getRankConfigs(): array
+    {
+        $thresholds = $this->getRankThresholds();
+
+        $mapping = [
+            ['enum' => AffiliateRank::Silver, 'key' => 'silver', 'setting_key' => 'bronze', 'next_setting_key' => 'silver'],
+            ['enum' => AffiliateRank::Gold, 'key' => 'gold', 'setting_key' => 'silver', 'next_setting_key' => 'gold'],
+            ['enum' => AffiliateRank::Platinum, 'key' => 'platinum', 'setting_key' => 'gold', 'next_setting_key' => 'diamond'],
+            ['enum' => AffiliateRank::Diamond, 'key' => 'diamond', 'setting_key' => 'diamond', 'next_setting_key' => null],
+        ];
+
+        $configs = [];
+        foreach ($mapping as $item) {
+            /** @var AffiliateRank $rankEnum */
+            $rankEnum = $item['enum'];
+            $settingKey = $item['setting_key'];
+            $nextSettingKey = $item['next_setting_key'];
+            $nextRankEnum = $rankEnum->getNextRank();
+
+            $commission = (float) ($thresholds['commissions'][$settingKey] ?? 10);
+            $rewardUser = (float) ($thresholds['rewards_user'][$settingKey] ?? 1000);
+            $minUsers = (int) ($thresholds['users'][$settingKey] ?? 0);
+            $minSales = (float) ($thresholds['sales'][$settingKey] ?? 0);
+
+            $nextUsersTarget = $nextSettingKey !== null
+                ? (int) ($thresholds['users'][$nextSettingKey] ?? 0)
+                : $minUsers;
+            $nextSalesTarget = $nextSettingKey !== null
+                ? (float) ($thresholds['sales'][$nextSettingKey] ?? 0)
+                : $minSales;
+
+            $configs[] = [
+                'rank' => $rankEnum->value,
+                'key' => $item['key'],
+                'setting_key' => $settingKey,
+                'name' => $rankEnum->name(),
+                'commission_percent' => $commission,
+                'commission_formatted' => $this->formatCommissionPercent($commission),
+                'reward_user' => $rewardUser,
+                'reward_user_formatted' => $this->formatCurrencyVnd($rewardUser),
+                'min_users' => $minUsers,
+                'min_sales' => $minSales,
+                'min_sales_formatted' => $this->formatCurrencyVnd($minSales),
+                'next_rank_name' => $nextRankEnum ? $nextRankEnum->name() : '',
+                'next_users_target' => $nextUsersTarget,
+                'next_sales_target' => $nextSalesTarget,
+                'next_sales_target_formatted' => $this->formatCurrencyVnd($nextSalesTarget),
+            ];
+        }
+
+        return $configs;
+    }
+
+    /**
+     * Lấy cấu hình quyền lợi của một cấp bậc cụ thể
+     *
+     * @param AffiliateRank|int|null $rank
+     * @param array<int, array<string, mixed>>|null $rankConfigs
+     * @return array<string, mixed>
+     */
+    public function getRankConfigForRank(AffiliateRank|int|null $rank, ?array $rankConfigs = null): array
+    {
+        $configs = $rankConfigs ?? $this->getRankConfigs();
+        $rankValue = $rank instanceof AffiliateRank
+            ? $rank->value
+            : (int) ($rank ?: AffiliateRank::Silver->value);
+
+        foreach ($configs as $cfg) {
+            if ((int) ($cfg['rank'] ?? 0) === $rankValue) {
+                return $cfg;
+            }
+        }
+
+        return $configs[0];
+    }
+
+    /**
+     * Đồng bộ tự động các con số chính sách (% hoa hồng, thưởng F1, mốc nâng hạng, hạn mức rút tiền)
+     * vào nội dung HTML Quy định / Hướng dẫn trước khi trả ra API.
+     *
+     * @param string $html
+     * @param array<int, array<string, mixed>>|null $rankConfigs
+     * @param array<string, mixed>|null $withdrawSettings
+     * @return string
+     */
+    public function syncPolicyHtmlWithSettings(string $html, ?array $rankConfigs = null, ?array $withdrawSettings = null): string
+    {
+        if (trim($html) === '') {
+            return $html;
+        }
+
+        $ranks = $rankConfigs ?? $this->getRankConfigs();
+        $ranksByIndex = [];
+        foreach ($ranks as $r) {
+            $ranksByIndex[(int) $r['rank']] = $r;
+        }
+
+        if ($withdrawSettings === null) {
+            $rawWithdraw = DB::table('settings')
+                ->whereIn('setting_key', [
+                    'affiliate_withdraw_min_balance',
+                    'affiliate_withdraw_step_multiple',
+                    'affiliate_withdraw_payout_day',
+                ])
+                ->pluck('plain_value', 'setting_key');
+
+            $minBalance = self::parseNumericSetting($rawWithdraw['affiliate_withdraw_min_balance'] ?? null, 1000000);
+            $stepMultiple = self::parseNumericSetting($rawWithdraw['affiliate_withdraw_step_multiple'] ?? null, 1000000);
+            $payoutDay = trim((string) ($rawWithdraw['affiliate_withdraw_payout_day'] ?? 'Thứ 5 hàng tuần'));
+            if ($payoutDay === '') {
+                $payoutDay = 'Thứ 5 hàng tuần';
+            }
+        } else {
+            $minBalance = (float) ($withdrawSettings['min_balance'] ?? $withdrawSettings['withdraw_min_balance'] ?? 1000000);
+            $stepMultiple = (float) ($withdrawSettings['step_multiple'] ?? $withdrawSettings['withdraw_step_multiple'] ?? 1000000);
+            $payoutDay = trim((string) ($withdrawSettings['payout_day_text'] ?? $withdrawSettings['withdraw_payout_day'] ?? 'Thứ 5 hàng tuần'));
+            if ($payoutDay === '') {
+                $payoutDay = 'Thứ 5 hàng tuần';
+            }
+        }
+
+        if ($stepMultiple > $minBalance && $minBalance > 0) {
+            $stepMultiple = $minBalance;
+        }
+        if ($stepMultiple <= 0) {
+            $stepMultiple = $minBalance > 0 ? $minBalance : 1000000;
+        }
+
+        $commissions = array_map(static fn (array $r) => (float) $r['commission_percent'], $ranks);
+        $rewards = array_map(static fn (array $r) => (float) $r['reward_user'], $ranks);
+
+        $minCommission = !empty($commissions) ? min($commissions) : 10.0;
+        $maxCommission = !empty($commissions) ? max($commissions) : 50.0;
+        $minReward = !empty($rewards) ? min($rewards) : 1000.0;
+        $maxReward = !empty($rewards) ? max($rewards) : 5000.0;
+
+        $minBalanceFmt = number_format($minBalance, 0, ',', '.');
+        $stepMultipleFmt = number_format($stepMultiple, 0, ',', '.');
+        $payoutDayEscaped = htmlspecialchars($payoutDay, ENT_QUOTES, 'UTF-8');
+
+        // 1. Hỗ trợ placeholder động (nếu Admin sử dụng trong CKEditor)
+        $placeholders = [
+            '{{min_commission}}' => $this->formatCommissionPercent($minCommission),
+            '{{max_commission}}' => $this->formatCommissionPercent($maxCommission),
+            '{{min_reward}}' => $this->formatCurrencyVnd($minReward),
+            '{{max_reward}}' => $this->formatCurrencyVnd($maxReward),
+            '{{withdraw_min_balance}}' => $minBalanceFmt . ' VNĐ',
+            '{{withdraw_step_multiple}}' => $stepMultipleFmt . ' VNĐ',
+            '{{withdraw_payout_day}}' => $payoutDayEscaped,
+        ];
+        for ($i = 1; $i <= 4; $i++) {
+            if (!isset($ranksByIndex[$i])) {
+                continue;
+            }
+            $r = $ranksByIndex[$i];
+            $placeholders["{{rank_{$i}_commission}}"] = (string) $r['commission_formatted'];
+            $placeholders["{{rank_{$i}_reward}}"] = (string) $r['reward_user_formatted'];
+            $placeholders["{{rank_{$i}_users}}"] = number_format((int) $r['min_users'], 0, ',', '.');
+            $placeholders["{{rank_{$i}_sales}}"] = (string) $r['min_sales_formatted'];
+        }
+        $html = strtr($html, $placeholders);
+
+        // 2. Đồng bộ tự động các hàng trong bảng 4 cấp bậc chuẩn của affiliate_terms
+        $html = preg_replace_callback('/<tr\b[^>]*>.*?<\/tr>/is', function (array $match) use ($ranksByIndex): string {
+            $rowHtml = $match[0];
+            if (!preg_match_all('/<td\b[^>]*>.*?<\/td>/is', $rowHtml, $cellMatches) || count($cellMatches[0]) < 4) {
+                return $rowHtml;
+            }
+
+            $firstCellPlain = trim(html_entity_decode(strip_tags($cellMatches[0][0]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $rankIndex = null;
+            if (preg_match('/(?:^|\b)1\.\s*Bạc\b/iu', $firstCellPlain)) {
+                $rankIndex = 1;
+            } elseif (preg_match('/(?:^|\b)2\.\s*Vàng\b/iu', $firstCellPlain)) {
+                $rankIndex = 2;
+            } elseif (preg_match('/(?:^|\b)3\.\s*Bạch\s*Kim\b/iu', $firstCellPlain)) {
+                $rankIndex = 3;
+            } elseif (preg_match('/(?:^|\b)4\.\s*Kim\s*Cương\b/iu', $firstCellPlain)) {
+                $rankIndex = 4;
+            }
+
+            if ($rankIndex === null || !isset($ranksByIndex[$rankIndex])) {
+                return $rowHtml;
+            }
+
+            $rankData = $ranksByIndex[$rankIndex];
+            $cells = $cellMatches[0];
+            $updatedCells = $cells;
+
+            // Cột 2: Điều kiện đạt cấp (HOẶC) cho cấp 2..4
+            if ($rankIndex >= 2) {
+                $usersFmt = number_format((int) $rankData['min_users'], 0, ',', '.');
+                $salesFmt = (string) $rankData['min_sales_formatted'];
+                $updatedCells[1] = preg_replace(
+                    '/(Đạt\s*<strong[^>]*>)\s*[\d.,]+\s*F1\s*(<\/strong>\s*HOẶC\s*<strong[^>]*>)\s*[\d.,]+\s*(?:đ|VNĐ)\s*(<\/strong>)/iu',
+                    '${1}' . $usersFmt . ' F1${2}' . $salesFmt . '${3}',
+                    $updatedCells[1],
+                    1
+                ) ?? $updatedCells[1];
+            }
+
+            // Cột 3: Thưởng F1 mới
+            $rewardFmt = number_format((float) $rankData['reward_user'], 0, ',', '.');
+            $updatedCells[2] = preg_replace(
+                '/[\d.,]+\s*(?:VNĐ|đ)\s*\/\s*F1/iu',
+                $rewardFmt . ' VNĐ / F1',
+                $updatedCells[2],
+                1
+            ) ?? $updatedCells[2];
+
+            // Cột 4: Hoa hồng mua gói VIP
+            $commissionFmt = (string) $rankData['commission_formatted'];
+            $updatedCells[3] = preg_replace(
+                '/[\d.,]+\s*%/u',
+                $commissionFmt,
+                $updatedCells[3],
+                1
+            ) ?? $updatedCells[3];
+
+            $resultRow = $rowHtml;
+            for ($c = 1; $c <= 3; $c++) {
+                if ($updatedCells[$c] !== $cells[$c]) {
+                    $pos = strpos($resultRow, $cells[$c]);
+                    if ($pos !== false) {
+                        $resultRow = substr_replace($resultRow, $updatedCells[$c], $pos, strlen($cells[$c]));
+                    }
+                }
+            }
+
+            return $resultRow;
+        }, $html) ?? $html;
+
+        // 3. Đồng bộ khoảng thưởng F1 & % hoa hồng trong bài Hướng dẫn
+        $rewardRangeStr = abs($minReward - $maxReward) < 0.0001
+            ? $this->formatCurrencyVnd($minReward) . '/F1'
+            : $this->formatCurrencyVnd($minReward) . ' – ' . $this->formatCurrencyVnd($maxReward) . '/F1';
+
+        $commissionRangeStr = abs($minCommission - $maxCommission) < 0.0001
+            ? $this->formatCommissionPercent($minCommission)
+            : $this->formatCommissionPercent($minCommission) . ' đến ' . $this->formatCommissionPercent($maxCommission);
+
+        $html = preg_replace(
+            '/(Nhận\s+từ\s*<strong[^>]*>)\s*[\d.,]+\s*đ\s*(?:[–-]\s*[\d.,]+\s*đ)?\s*\/\s*F1\s*(<\/strong>)/iu',
+            '${1}' . $rewardRangeStr . '${2}',
+            $html
+        ) ?? $html;
+
+        $html = preg_replace(
+            '/(chiết\s+khấu\s+từ\s*<strong[^>]*>)\s*[\d.,]+\s*%(?:\s*(?:đến|[–-])\s*[\d.,]+\s*%)?\s*(<\/strong>)/iu',
+            '${1}' . $commissionRangeStr . '${2}',
+            $html
+        ) ?? $html;
+
+        // 4. Đồng bộ hạn mức rút tối thiểu, bội số rút và lịch chi trả
+        $html = preg_replace(
+            '/(đạt\s+(?:từ|tối\s+thiểu)\s*<strong[^>]*>)\s*[\d.,]+\s*(?:VNĐ|đ)\s*(<\/strong>)/iu',
+            '${1}' . $minBalanceFmt . ' VNĐ${2}',
+            $html
+        ) ?? $html;
+
+        $html = preg_replace(
+            '/(bội\s+số\s+của\s*(?:<strong[^>]*>\s*)?)[\d.,]+\s*(?:VNĐ|đ)/iu',
+            '${1}' . $stepMultipleFmt . ' VNĐ',
+            $html
+        ) ?? $html;
+
+        $ex1 = $this->formatCurrencyVnd($stepMultiple);
+        $ex2 = $this->formatCurrencyVnd($stepMultiple * 2);
+        $ex3 = $this->formatCurrencyVnd($stepMultiple * 3);
+        $html = preg_replace(
+            '/\(Ví\s+dụ:\s*[\d.,]+đ,\s*[\d.,]+đ,\s*[\d.,]+đ,\.\.\.\)/iu',
+            "(Ví dụ: {$ex1}, {$ex2}, {$ex3},...)",
+            $html
+        ) ?? $html;
+
+        $html = preg_replace(
+            '/(chuyển\s+khoản(?:\s+chi\s+trả)?\s+định\s+kỳ\s+vào\s*<strong[^>]*>)[^<]+(<\/strong>)/iu',
+            '${1}' . $payoutDayEscaped . '${2}',
+            $html
+        ) ?? $html;
+
+        return $html;
     }
 
     /**

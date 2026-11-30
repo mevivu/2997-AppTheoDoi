@@ -14,6 +14,8 @@ use App\Enums\Transaction\TransactionStatus;
 use App\Enums\Transaction\TransactionType;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\Affiliate\AffiliateService;
+use App\Services\Affiliate\AffiliateServiceInterface;
 use App\Traits\NotifiesViaFirebase;
 use Carbon\Carbon;
 use Exception;
@@ -30,17 +32,25 @@ class WithdrawService
     protected AffiliateHistoryRepositoryInterface $affiliateHistoryRepository;
     protected UserRepositoryInterface $userRepository;
     protected BankRepositoryInterface $bankRepository;
+    protected ?AffiliateServiceInterface $affiliateService;
 
     public function __construct(
         TransactionRepositoryInterface $transactionRepository,
         AffiliateHistoryRepositoryInterface $affiliateHistoryRepository,
         UserRepositoryInterface $userRepository,
-        BankRepositoryInterface $bankRepository
+        BankRepositoryInterface $bankRepository,
+        ?AffiliateServiceInterface $affiliateService = null
     ) {
         $this->transactionRepository = $transactionRepository;
         $this->affiliateHistoryRepository = $affiliateHistoryRepository;
         $this->userRepository = $userRepository;
         $this->bankRepository = $bankRepository;
+        $this->affiliateService = $affiliateService;
+    }
+
+    protected function resolveAffiliateService(): AffiliateServiceInterface
+    {
+        return $this->affiliateService ?? app(AffiliateServiceInterface::class);
     }
 
     /**
@@ -57,13 +67,15 @@ class WithdrawService
             ])
             ->pluck('plain_value', 'setting_key');
 
-        $minBalance = isset($settings['affiliate_withdraw_min_balance'])
-            ? (float) $settings['affiliate_withdraw_min_balance']
-            : 10000;
+        $minBalance = AffiliateService::parseNumericSetting(
+            $settings['affiliate_withdraw_min_balance'] ?? null,
+            10000
+        );
 
-        $stepMultiple = isset($settings['affiliate_withdraw_step_multiple'])
-            ? (float) $settings['affiliate_withdraw_step_multiple']
-            : 10000;
+        $stepMultiple = AffiliateService::parseNumericSetting(
+            $settings['affiliate_withdraw_step_multiple'] ?? null,
+            10000
+        );
 
         // Tự động điều chỉnh bội số không vượt quá số dư tối thiểu để tránh xung đột cấu hình
         if ($stepMultiple > $minBalance && $minBalance > 0) {
@@ -145,6 +157,10 @@ class WithdrawService
             $maxWithdrawable = floor($currentBalance / $config['step_multiple']) * $config['step_multiple'];
         }
 
+        $affiliateService = $this->resolveAffiliateService();
+        $rankConfigs = $affiliateService->getRankConfigs();
+        $currentRankConfig = $affiliateService->getRankConfigForRank($user->affiliate_rank, $rankConfigs);
+
         return array_merge($config, [
             'wallet_balance' => $currentBalance,
             'wallet_balance_formatted' => number_format($currentBalance, 0, ',', '.') . 'đ',
@@ -163,6 +179,9 @@ class WithdrawService
             'tax_code' => $user->tax_code,
             // Thuế suất TNCN
             'tax_rate' => 10,
+            // Cấu hình 4 cấp bậc & quyền lợi cấp hiện tại đồng bộ trực tiếp từ CMS
+            'affiliate_ranks' => $rankConfigs,
+            'current_rank' => $currentRankConfig,
         ]);
     }
 

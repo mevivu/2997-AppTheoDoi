@@ -63,6 +63,33 @@ interface AffiliateServiceInterface
     public function getRankSalesThresholds(): array;
 
     /**
+     * Lấy danh sách cấu hình chuẩn hóa 4 cấp bậc (1..4) trực tiếp từ CMS settings
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getRankConfigs(): array;
+
+    /**
+     * Lấy cấu hình quyền lợi của một cấp bậc cụ thể
+     *
+     * @param AffiliateRank|int|null $rank
+     * @param array<int, array<string, mixed>>|null $rankConfigs
+     * @return array<string, mixed>
+     */
+    public function getRankConfigForRank(AffiliateRank|int|null $rank, ?array $rankConfigs = null): array;
+
+    /**
+     * Đồng bộ tự động các con số chính sách (% hoa hồng, thưởng F1, mốc nâng hạng, hạn mức rút tiền)
+     * vào nội dung HTML Quy định / Hướng dẫn trước khi trả ra API.
+     *
+     * @param string $html
+     * @param array<int, array<string, mixed>>|null $rankConfigs
+     * @param array<string, mixed>|null $withdrawSettings
+     * @return string
+     */
+    public function syncPolicyHtmlWithSettings(string $html, ?array $rankConfigs = null, ?array $withdrawSettings = null): string;
+
+    /**
      * Xử lý cộng hoa hồng cho người giới thiệu khi user mới hoàn thành tạo hồ sơ con (chống gian lận)
      *
      * Phương thức này được gọi tự động khi user mới tạo hồ sơ con lần đầu tiên.

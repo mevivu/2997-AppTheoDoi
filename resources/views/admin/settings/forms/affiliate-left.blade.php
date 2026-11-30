@@ -1,5 +1,24 @@
 @php
     $settingsByKey = $settings->keyBy('setting_key');
+    $parseNum = static fn (string $key, float $fallback, bool $allowDecimal = false): float =>
+        \App\Services\Affiliate\AffiliateService::parseNumericSetting(
+            $settingsByKey->get($key)?->plain_value,
+            $fallback,
+            $allowDecimal
+        );
+    $fmtInt = static fn (float $v): string => number_format($v, 0, ',', '.');
+    $fmtPct = static fn (float $v): string => (abs($v - round($v)) < 0.0001)
+        ? ((int) round($v)) . '%'
+        : rtrim(rtrim(number_format($v, 2, '.', ''), '0'), '.') . '%';
+
+    $payoutDayDisplay = trim((string) ($settingsByKey->get('affiliate_withdraw_payout_day')?->plain_value ?? '')) ?: __('Thứ 5 hàng tuần');
+    $goldUsersDisplay = $fmtInt($parseNum('affiliate_users_silver', 6000));
+    $goldSalesDisplay = $fmtInt($parseNum('affiliate_sales_silver', 10000000)) . 'đ';
+    $platinumUsersDisplay = $fmtInt($parseNum('affiliate_users_gold', 8000));
+    $platinumSalesDisplay = $fmtInt($parseNum('affiliate_sales_gold', 15000000)) . 'đ';
+    $diamondUsersDisplay = $fmtInt($parseNum('affiliate_users_diamond', 10000));
+    $diamondSalesDisplay = $fmtInt($parseNum('affiliate_sales_diamond', 20000000)) . 'đ';
+    $diamondCommDisplay = $fmtPct($parseNum('affiliate_commission_diamond', 50, true));
 @endphp
 
 <div class="card custom-shadow">
@@ -124,7 +143,7 @@
                                     </div>
                                 </div>
                                 <span class="badge bg-success text-white fs-6 px-3 py-2 shadow-sm">
-                                    <i class="ti ti-calendar-event me-1"></i>{{ __('Định kỳ: Thứ 5 hàng tuần') }}
+                                    <i class="ti ti-calendar-event me-1"></i>{{ __('Định kỳ:') }} {{ $payoutDayDisplay }}
                                 </span>
                             </div>
 
@@ -133,7 +152,7 @@
                                     <i class="ti ti-info-circle fs-3 text-success me-2"></i>
                                     <span class="text-dark small">
                                         {{ __('Đối tác có thể gửi yêu cầu rút tiền 24/7 bất cứ lúc nào khi đạt đủ điều kiện. Ban quản trị sẽ tổng hợp, đối soát và thực hiện chi trả chuyển khoản vào ') }}
-                                        <strong>{{ __('Thứ 5 hàng tuần') }}</strong>.
+                                        <strong>{{ $payoutDayDisplay }}</strong>.
                                     </span>
                                 </div>
                             </div>
@@ -292,7 +311,7 @@
 
                 <div class="alert alert-success py-2 mb-3" role="alert">
                     <i class="ti ti-bulb me-1"></i>
-                    {{ __('Quy tắc HOẶC: Người dùng đạt 6.000 User F1 HOẶC đạt 10.000.000đ Doanh số F1 sẽ tự động được thăng hạng lên Vàng.') }}
+                    {{ __('Quy tắc HOẶC: Người dùng đạt :users User F1 HOẶC đạt :sales Doanh số F1 sẽ tự động được thăng hạng lên Vàng.', ['users' => $goldUsersDisplay, 'sales' => $goldSalesDisplay]) }}
                 </div>
 
                 <div class="row g-4">
@@ -369,7 +388,7 @@
 
                 <div class="alert alert-success py-2 mb-3" role="alert">
                     <i class="ti ti-bulb me-1"></i>
-                    {{ __('Quy tắc HOẶC: Người dùng đạt 8.000 User F1 HOẶC đạt 15.000.000đ Doanh số F1 sẽ tự động được thăng hạng lên Bạch Kim.') }}
+                    {{ __('Quy tắc HOẶC: Người dùng đạt :users User F1 HOẶC đạt :sales Doanh số F1 sẽ tự động được thăng hạng lên Bạch Kim.', ['users' => $platinumUsersDisplay, 'sales' => $platinumSalesDisplay]) }}
                 </div>
 
                 <div class="row g-4">
@@ -438,7 +457,7 @@
                         </span>
                         <div>
                             <h3 class="card-title mb-0" style="color: #00B4D8;">{{ __('Cấp 4: Kim Cương') }}</h3>
-                            <div class="text-muted small">{{ __('Cấp bậc danh giá cao nhất với đặc quyền hoa hồng tối đa 50%') }}</div>
+                            <div class="text-muted small">{{ __('Cấp bậc danh giá cao nhất với đặc quyền hoa hồng tối đa :comm', ['comm' => $diamondCommDisplay]) }}</div>
                         </div>
                     </div>
                     <span class="badge bg-cyan text-white fs-6 px-3 py-2">{{ __('Cấp Cao Nhất') }}</span>
@@ -446,7 +465,7 @@
 
                 <div class="alert alert-success py-2 mb-3" role="alert">
                     <i class="ti ti-bulb me-1"></i>
-                    {{ __('Quy tắc HOẶC: Người dùng đạt 10.000 User F1 HOẶC đạt 20.000.000đ Doanh số F1 sẽ tự động được thăng hạng lên Kim Cương.') }}
+                    {{ __('Quy tắc HOẶC: Người dùng đạt :users User F1 HOẶC đạt :sales Doanh số F1 sẽ tự động được thăng hạng lên Kim Cương.', ['users' => $diamondUsersDisplay, 'sales' => $diamondSalesDisplay]) }}
                 </div>
 
                 <div class="row g-4">
@@ -527,7 +546,7 @@
                     <div class="d-flex align-items-center">
                         <i class="ti ti-info-circle fs-3 text-primary me-2"></i>
                         <span class="text-dark small">
-                            {{ __('Nội dung dưới đây hỗ trợ định dạng văn bản nâng cao (Tiêu đề H2/H3, In đậm, Bảng biểu, Gạch đầu dòng, Đường link,...). Khi lưu, nội dung này sẽ được đồng bộ trực tiếp tới màn hình xem Quy định / Điều khoản đối tác trên ứng dụng.') }}
+                            {{ __('Nội dung dưới đây hỗ trợ định dạng văn bản nâng cao (Tiêu đề H2/H3, In đậm, Bảng biểu, Gạch đầu dòng, Đường link,...). Khi lưu, các con số trong bảng 4 cấp bậc, thưởng F1, % hoa hồng và hạn mức rút tiền sẽ tự động đồng bộ live với các tab cấu hình CMS khi hiển thị trên Mobile App.') }}
                         </span>
                     </div>
                 </div>
@@ -566,7 +585,7 @@
                     <div class="d-flex align-items-center">
                         <i class="ti ti-bulb fs-3 text-teal me-2"></i>
                         <span class="text-dark small">
-                            {{ __('Bài viết hướng dẫn này giúp đối tác nắm rõ quy trình 4 bước giới thiệu bạn bè, cách tính thưởng theo cấp bậc và mẹo chia sẻ hiệu quả. Hỗ trợ đầy đủ định dạng văn bản nâng cao (Tiêu đề H2/H3, Danh sách bước, In đậm, Hình ảnh minh họa, Đường link,...).') }}
+                            {{ __('Bài viết hướng dẫn này giúp đối tác nắm rõ quy trình 4 bước giới thiệu bạn bè, cách tính thưởng theo cấp bậc và mẹo chia sẻ hiệu quả. Khoảng thưởng F1, tỷ lệ % hoa hồng và điều kiện rút tiền trong bài viết sẽ tự động đồng bộ live theo các tab cấu hình CMS trên Mobile App.') }}
                         </span>
                     </div>
                 </div>

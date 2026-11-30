@@ -8,6 +8,8 @@ use App\Api\V1\Repositories\Setting\SettingRepositoryInterface;
 use App\Enums\Setting\SettingGroup;
 use App\Api\V1\Support\Response;
 use App\Api\V1\Support\UseLog;
+use App\Services\Affiliate\AffiliateService;
+use App\Services\Affiliate\AffiliateServiceInterface;
 use Exception;
 use Illuminate\Http\JsonResponse;
 
@@ -347,14 +349,48 @@ class SettingController extends Controller
             $affiliateSettings = $this->settingRepository->getByGroup([SettingGroup::Affiliate]);
             $settingsMap = $affiliateSettings->pluck('plain_value', 'setting_key');
 
+            $affiliateService = app(AffiliateServiceInterface::class);
+            $rankConfigs = $affiliateService->getRankConfigs();
+
+            $minBalance = (int) round(AffiliateService::parseNumericSetting(
+                $settingsMap->get('affiliate_withdraw_min_balance'),
+                1000000
+            ));
+            $stepMultiple = (int) round(AffiliateService::parseNumericSetting(
+                $settingsMap->get('affiliate_withdraw_step_multiple'),
+                1000000
+            ));
+            if ($stepMultiple > $minBalance && $minBalance > 0) {
+                $stepMultiple = $minBalance;
+            }
+            if ($stepMultiple <= 0) {
+                $stepMultiple = $minBalance > 0 ? $minBalance : 1000000;
+            }
+
+            $payoutDay = trim((string) $settingsMap->get('affiliate_withdraw_payout_day', 'Thứ 5 hàng tuần'));
+            if ($payoutDay === '') {
+                $payoutDay = 'Thứ 5 hàng tuần';
+            }
+
+            $withdrawContext = [
+                'min_balance' => $minBalance,
+                'step_multiple' => $stepMultiple,
+                'payout_day_text' => $payoutDay,
+            ];
+
+            $rawTerms = (string) $settingsMap->get('affiliate_terms', '');
+            $rawGuide = (string) $settingsMap->get('affiliate_guide', '');
+
             $data = [
                 'affiliate_active' => (string) $settingsMap->get('affiliate_active', '1'),
-                'affiliate_terms' => (string) $settingsMap->get('affiliate_terms', ''),
-                'affiliate_guide' => (string) $settingsMap->get('affiliate_guide', ''),
-                'withdraw_min_balance' => (int) ($settingsMap->get('affiliate_withdraw_min_balance', 1000000)),
-                'withdraw_step_multiple' => (int) ($settingsMap->get('affiliate_withdraw_step_multiple', 1000000)),
-                'withdraw_payout_day' => (string) $settingsMap->get('affiliate_withdraw_payout_day', 'Thứ 5 hàng tuần'),
+                'affiliate_terms' => $affiliateService->syncPolicyHtmlWithSettings($rawTerms, $rankConfigs, $withdrawContext),
+                'affiliate_guide' => $affiliateService->syncPolicyHtmlWithSettings($rawGuide, $rankConfigs, $withdrawContext),
+                'withdraw_min_balance' => $minBalance,
+                'withdraw_step_multiple' => $stepMultiple,
+                'withdraw_payout_day' => $payoutDay,
                 'withdraw_payout_note' => (string) $settingsMap->get('affiliate_withdraw_payout_note', ''),
+                'tax_rate' => 10,
+                'affiliate_ranks' => $rankConfigs,
             ];
 
             return $this->jsonResponseSuccess($data);
