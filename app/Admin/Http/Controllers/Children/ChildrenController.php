@@ -453,7 +453,8 @@ class ChildrenController extends Controller
                 ], 404);
             }
 
-            $evaluation = $classGrade->evaluations()->where('semester', $semester)->first();
+            $evaluation = $classGrade->evaluations()->with('subjectGrades')->where('semester', $semester)->first();
+            $subjectGradesById = $evaluation ? $evaluation->subjectGrades->keyBy('subject_id') : collect();
 
             $loader = app(ReportCardInputLoader::class);
             $engine = app(ReportCardEngine::class);
@@ -466,6 +467,7 @@ class ChildrenController extends Controller
             $subjectsData = [];
             foreach ($calcResult->subjects as $sr) {
                 $subModel = $classGrade->class?->subjects?->firstWhere('id', $sr->subjectId);
+                $sgModel = $subjectGradesById->get($sr->subjectId);
                 $isComment = ($sr->method === 'comment');
                 $subjectsData[] = [
                     'subject_id' => $sr->subjectId,
@@ -473,6 +475,7 @@ class ChildrenController extends Controller
                     'method' => $sr->method,
                     'grade' => !$isComment ? $sr->value : null,
                     'achievement_level' => $isComment ? (string) $sr->value : null,
+                    'remark' => $sgModel?->remark,
                     'full_year_grade' => ($semester === 'full_year' && !$isComment) ? $sr->value : null,
                     'full_year_grade_source' => $sr->source,
                     'hk1' => $sr->hk1,

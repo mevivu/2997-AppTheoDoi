@@ -40,7 +40,7 @@ class ChildEvaluationRequest extends BaseRequest
                 'subjects' => ['present', 'array'],
                 'subjects.*.id' => ['required', 'exists:subjects,id'],
                 'subjects.*.grade' => ['nullable', 'numeric', 'between:0,10'],
-                'subjects.*.remark' => ['nullable', 'string'],
+                'subjects.*.remark' => ['nullable', 'string', 'max:1000'],
                 'subjects.*.full_year_grade' => ['nullable', 'numeric', 'between:0,10'],
                 'subjects.*.achievement_level' => ['nullable', new Enum(AchievementLevel::class)],
                 'subjects.*.override_full_year_grade' => ['nullable', 'boolean'],
@@ -48,7 +48,7 @@ class ChildEvaluationRequest extends BaseRequest
                 'qualities' => ['nullable', 'array'],
                 'qualities.*.id' => ['nullable', 'exists:qualities,id'],
                 'qualities.*.quality_status' => ['nullable', new Enum(EvaluationStatus::class)],
-                'qualities.*.remark' => ['nullable', 'string'],
+                'qualities.*.remark' => ['nullable', 'string', 'max:1000'],
 
                 'capabilities' => ['nullable', 'array'],
                 'capabilities.*.id' => ['nullable', 'exists:capabilities,id'],
@@ -60,12 +60,14 @@ class ChildEvaluationRequest extends BaseRequest
             $rules['subjects'] = ['nullable', 'array'];
             $rules['subjects.*.id'] = ['nullable', 'exists:subjects,id'];
             $rules['subjects.*.grade'] = ['nullable', 'numeric', 'between:0,10'];
-            $rules['subjects.*.remark'] = ['nullable', 'string'];
+            $rules['subjects.*.remark'] = ['nullable', 'string', 'max:1000'];
             $rules['subjects.*.full_year_grade'] = ['nullable', 'numeric', 'between:0,10'];
             $rules['subjects.*.achievement_level'] = ['nullable', new Enum(AchievementLevel::class)];
             $rules['subjects.*.override_full_year_grade'] = ['nullable', 'boolean'];
             $rules['qualities'] = ['nullable', 'array'];
+            $rules['qualities.*.remark'] = ['nullable', 'string', 'max:1000'];
             $rules['capabilities'] = ['nullable', 'array'];
+            $rules['capabilities.*.remark'] = ['nullable', 'string', 'max:1000'];
         }
 
         return $rules;
@@ -98,6 +100,8 @@ class ChildEvaluationRequest extends BaseRequest
             'subjects.*.grade.between' => 'Điểm số phải từ 0 đến 10.',
             'subjects.*.full_year_grade.numeric' => 'Điểm cả năm phải là một số.',
             'subjects.*.full_year_grade.between' => 'Điểm cả năm phải từ 0 đến 10.',
+            'subjects.*.remark.string' => 'Nhận xét của GV bộ môn phải là chuỗi văn bản.',
+            'subjects.*.remark.max' => 'Nhận xét của GV bộ môn không được vượt quá 1000 ký tự.',
 
             'qualities.required' => 'Các phẩm chất là trường bắt buộc.',
             'qualities.*.id.required' => 'ID phẩm chất là trường bắt buộc.',

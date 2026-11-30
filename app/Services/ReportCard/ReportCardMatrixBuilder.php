@@ -246,6 +246,7 @@ class ReportCardMatrixBuilder
                 'method' => $method,
                 'grade' => $rawScore !== null ? (float) $rawScore : null,
                 'achievement_level' => $level,
+                'remark' => $sg?->remark,
                 'token' => $token,
             ];
         }

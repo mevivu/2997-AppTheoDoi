@@ -22,7 +22,9 @@ class SubjectGradeShowResource extends JsonResource
         return [
             'id' => $this->id,
             'subject_id' => $this->subject_id,
-            'grade' => $this->grade
+            'grade' => $this->grade,
+            'achievement_level' => $this->achievement_level,
+            'remark' => $this->remark,
         ];
     }
 

@@ -279,12 +279,13 @@ class ChildEvaluationService implements ChildEvaluationServiceInterface
                 if ($s2Level) {
                     $payload['achievement_level'] = $s2Level;
                 }
-                // Đồng bộ nhận xét từ HK2 sang Cả năm nếu Cả năm chưa có nhận xét
-                if (empty($existing?->remark)) {
-                    $s2Remark = $sem2SubjectGrades->get($subjectId)?->remark;
-                    if ($s2Remark) {
-                        $payload['remark'] = $s2Remark;
-                    }
+            }
+
+            // Đồng bộ nhận xét GV bộ môn từ HK2 sang Cả năm nếu Cả năm chưa có nhận xét (không ghi đè nhận xét đã nhập)
+            if (empty(trim((string) ($existing?->remark ?? '')))) {
+                $s2Remark = trim((string) ($sem2SubjectGrades->get($subjectId)?->remark ?? ''));
+                if ($s2Remark !== '') {
+                    $payload['remark'] = $s2Remark;
                 }
             }
 
@@ -317,10 +318,25 @@ class ChildEvaluationService implements ChildEvaluationServiceInterface
     public function createSubjectGrade(array $subjects, int $childEvaluationId): void
     {
         foreach ($subjects as $subjectData) {
+            if (empty($subjectData['id'])) {
+                continue;
+            }
+
             $payload = [
-                'remark' => $subjectData['remark'] ?? null,
                 'achievement_level' => $subjectData['achievement_level'] ?? null,
             ];
+
+            // Chỉ cập nhật cột remark khi client gửi rõ key 'remark':
+            // - Gửi chuỗi có nội dung -> lưu chuỗi đã trim.
+            // - Gửi '' hoặc null -> xóa nhận xét (lưu NULL).
+            // - Không gửi key 'remark' (vd request partial hoặc app cũ) -> giữ nguyên remark cũ trong DB.
+            if (array_key_exists('remark', $subjectData)) {
+                $rawRemark = $subjectData['remark'];
+                $trimmedRemark = is_string($rawRemark) ? trim($rawRemark) : null;
+                $payload['remark'] = ($trimmedRemark === null || $trimmedRemark === '')
+                    ? null
+                    : $trimmedRemark;
+            }
 
             if (array_key_exists('grade', $subjectData)) {
                 $payload['grade'] = $subjectData['grade'];
