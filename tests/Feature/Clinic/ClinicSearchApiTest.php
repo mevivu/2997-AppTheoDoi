@@ -136,4 +136,35 @@ class ClinicSearchApiTest extends TestCase
 
         $this->assertContains($response->status(), [400, 422]);
     }
+
+    public function test_search_clinics_normalizes_nfd_vietnamese_keyword_to_nfc(): void
+    {
+        $province = Province::query()->firstOrFail();
+        $ward = Ward::query()->firstOrFail();
+        $clinicType = ClinicType::query()->firstOrFail();
+        $uniqueToken = 'NFCSEARCH991';
+
+        $clinic = Clinic::create([
+            'name' => "Bệnh Viện Nhi {$uniqueToken}",
+            'address' => '50 Võ Văn Kiệt, Bà Rịa',
+            'hotline' => '0911223344',
+            'opening_time' => '07:00:00',
+            'closing_time' => '19:00:00',
+            'status' => ActiveStatus::Active,
+            'clinic_type_id' => $clinicType->id,
+            'province_id' => $province->id,
+            'ward_id' => $ward->id,
+        ]);
+
+        // Tạo từ khóa dạng NFD (tổ hợp dấu tách rời như bàn phím macOS/iOS copy-paste)
+        $nfdKeyword = \Normalizer::normalize("Bệnh Viện {$uniqueToken}", \Normalizer::FORM_D);
+        $response = $this->getJson(
+            '/api/v1/clinics/search?name=' . rawurlencode($nfdKeyword) . '&limit=10',
+            $this->apiHeaders()
+        );
+
+        $response->assertStatus(200);
+        $ids = array_column($response->json('data.clinics') ?? [], 'id');
+        $this->assertContains($clinic->id, $ids);
+    }
 }

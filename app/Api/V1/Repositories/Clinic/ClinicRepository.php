@@ -25,7 +25,14 @@ class ClinicRepository extends AdminRepository implements ClinicRepositoryInterf
             ->where('status', ActiveStatus::Active);
 
         if (!empty($filters['name'])) {
-            $normalizedKeyword = trim((string) preg_replace('/\s+/u', ' ', (string) $filters['name']));
+            $rawKeyword = (string) $filters['name'];
+            if (class_exists(\Normalizer::class)) {
+                $nfc = \Normalizer::normalize($rawKeyword, \Normalizer::FORM_C);
+                if (is_string($nfc)) {
+                    $rawKeyword = $nfc;
+                }
+            }
+            $normalizedKeyword = trim((string) preg_replace('/\s+/u', ' ', $rawKeyword));
             if ($normalizedKeyword !== '') {
                 $tokens = array_values(array_filter(
                     explode(' ', $normalizedKeyword),
