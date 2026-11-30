@@ -152,12 +152,12 @@
         .fb-main-tabs {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             background: #ffffff;
             padding: 6px;
             border-radius: 12px;
             border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
             flex-wrap: wrap;
         }
 
@@ -182,9 +182,9 @@
         }
 
         .fb-tab-btn.active {
-            background: #1F7A80;
+            background: linear-gradient(135deg, #1F7A80 0%, #166066 100%);
             color: #ffffff;
-            box-shadow: 0 4px 12px rgba(31, 122, 128, 0.25);
+            box-shadow: 0 4px 12px rgba(31, 122, 128, 0.28);
         }
 
         .fb-tab-btn .fb-tab-pill {
@@ -201,47 +201,185 @@
             color: #ffffff;
         }
 
-        /* Survey Question Cards */
+        /* Tab 2 Header & Action Buttons */
+        .fb-q-panel-header {
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 65%, #e6f7f8 100%);
+            border-top: 3px solid #1F7A80;
+            border-bottom: 1px solid #dceced;
+            padding: 20px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .fb-q-header-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1F7A80 0%, #155A5E 100%);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 6px 14px rgba(31, 122, 128, 0.28);
+            flex-shrink: 0;
+        }
+
+        .fb-q-stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: #ffffff;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .fb-q-stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+        }
+
+        .fb-q-stat-pill.is-teal {
+            background: #eef9f9;
+            border-color: #bce3e6;
+            color: #155A5E;
+        }
+
+        .fb-q-stat-pill.is-amber {
+            background: #fffbeb;
+            border-color: #fde68a;
+            color: #b45309;
+        }
+
+        .fb-q-stat-pill.is-rose {
+            background: #fff1f2;
+            border-color: #fecdd3;
+            color: #be123c;
+        }
+
+        .btn-fb-outline-teal {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 15px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1.5px solid #1F7A80;
+            background: #ffffff;
+            color: #1F7A80;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .btn-fb-outline-teal:hover {
+            background: #eef9f9;
+            color: #155A5E;
+            border-color: #155A5E;
+            transform: translateY(-1px);
+        }
+
+        .btn-fb-primary-teal {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 16px;
+            height: 38px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #1F7A80 0%, #166066 100%);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(31, 122, 128, 0.25);
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .btn-fb-primary-teal:hover {
+            background: linear-gradient(135deg, #19686d 0%, #124e53 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(31, 122, 128, 0.35);
+            transform: translateY(-1px);
+        }
+
+        /* Survey Question Cards — CSS Grid (Desktop 3-col, Mobile stacked) */
+        .fb-q-list-body {
+            padding: 20px 24px 24px;
+            background: #f4f7f9;
+        }
+
+        .fb-q-list-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
         .fb-q-card {
+            display: grid;
+            grid-template-columns: 76px minmax(0, 1fr) 216px;
+            gap: 20px;
+            align-items: center;
             background: #ffffff;
             border: 1px solid #e2e8f0;
+            border-left: 4px solid #1F7A80;
             border-radius: 14px;
-            padding: 16px;
+            padding: 18px 20px;
             transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
         }
 
         .fb-q-card:hover {
             border-color: #99d5d9;
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+            border-left-color: #1F7A80;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+            transform: translateY(-1px);
         }
 
         .fb-q-card.is-inactive {
             background: #f8fafc;
-            border-style: dashed;
-            border-color: #cbd5e1;
-            opacity: 0.78;
+            border: 1px dashed #cbd5e1;
+            border-left: 4px solid #94a3b8;
+            opacity: 0.85;
         }
 
         .fb-q-order-box {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
-            min-width: 58px;
+            gap: 8px;
         }
 
         .fb-q-order-badge {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 54px;
-            padding: 4px 8px;
+            min-width: 64px;
+            padding: 5px 10px;
             border-radius: 8px;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 700;
             background: #eef9f9;
             color: #1F7A80;
             border: 1px solid #bce3e6;
+            white-space: nowrap;
         }
 
         .fb-q-card.is-inactive .fb-q-order-badge {
@@ -250,14 +388,20 @@
             border-color: #cbd5e1;
         }
 
+        .fb-q-move-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
         .fb-q-move-btn {
-            width: 26px;
-            height: 24px;
+            width: 28px;
+            height: 26px;
             padding: 0;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 6px;
+            border-radius: 7px;
             border: 1px solid #cbd5e1;
             background: #ffffff;
             color: #475569;
@@ -276,17 +420,182 @@
             cursor: not-allowed;
         }
 
+        .fb-q-content {
+            min-width: 0;
+        }
+
+        .fb-q-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .fb-q-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.45;
+            word-break: break-word;
+        }
+
+        .fb-q-desc {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 4px;
+            line-height: 1.45;
+        }
+
+        .fb-q-rating-strip {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 7px 12px;
+            border-radius: 10px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+        }
+
+        .fb-q-stars {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            color: #f59e0b;
+            font-size: 16px;
+        }
+
+        .fb-q-options-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
         .fb-q-option-chip {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: #f1f5f9;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: #f8fafc;
             border: 1px solid #e2e8f0;
-            color: #334155;
-            font-size: 12px;
+            color: #1e293b;
+            font-size: 12.5px;
             font-weight: 500;
+            line-height: 1.35;
+        }
+
+        .fb-q-text-preview {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 9px 13px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            font-size: 12.5px;
+            color: #64748b;
+        }
+
+        .fb-q-actions-col {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 12px;
+            padding-left: 20px;
+            border-left: 1px solid #eef2f6;
+        }
+
+        .fb-q-switch-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 6px 12px !important;
+            border-radius: 999px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            margin: 0 !important;
+            min-height: auto;
+            transition: all 0.18s ease;
+            user-select: none;
+        }
+
+        .fb-q-switch-pill.is-on {
+            background: #eef9f9;
+            border-color: #bce3e6;
+        }
+
+        .fb-q-switch-pill .form-check-input {
+            margin: 0 !important;
+            width: 36px;
+            height: 19px;
+            cursor: pointer;
+            float: none !important;
+            flex-shrink: 0;
+        }
+
+        .fb-q-switch-pill .form-check-input:checked {
+            background-color: #1F7A80;
+            border-color: #1F7A80;
+        }
+
+        .fb-q-btn-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fb-q-btn-row .btn-action-fb {
+            padding: 7px 12px;
+            font-size: 12.5px;
+            border-radius: 9px;
+        }
+
+        @media (max-width: 991.98px) {
+            .fb-q-card {
+                grid-template-columns: 70px minmax(0, 1fr) 186px;
+                gap: 14px;
+                padding: 15px 16px;
+            }
+            .fb-q-actions-col {
+                padding-left: 14px;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .fb-q-panel-header,
+            .fb-q-stats-bar,
+            .fb-q-list-body {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+            .fb-q-card {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 14px 16px;
+            }
+            .fb-q-order-box {
+                flex-direction: row;
+                justify-content: space-between;
+                width: 100%;
+            }
+            .fb-q-actions-col {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                padding-left: 0;
+                padding-top: 12px;
+                border-left: none;
+                border-top: 1px solid #eef2f6;
+            }
         }
 
         /* Type Selector Cards in Modal */
@@ -618,52 +927,68 @@
             {{-- TAB 2: QUẢN LÝ CÂU HỎI KHẢO SÁT ĐỘNG --}}
             <div id="paneSurveyQuestions" class="d-none">
                 <div class="card custom-shadow border-0 overflow-hidden">
-                    <div class="card-header bg-white py-3 px-3.5 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
-                        <div>
-                            <h3 class="card-title fw-bold text-dark fs-16 mb-1 d-flex align-items-center gap-2">
-                                <span class="rounded-3 bg-teal-lt text-teal d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
-                                    <i class="ti ti-clipboard-list fs-20"></i>
-                                </span>
-                                <span>{{ __('Bộ câu hỏi Khảo sát nhận quà trên App') }}</span>
-                            </h3>
-                            <p class="text-muted fs-12.5 mb-0">
-                                {{ __('Thêm, chỉnh sửa, xóa, bật/tắt hoặc sắp xếp thứ tự câu hỏi. Mọi thay đổi sẽ tự động đồng bộ ngay lên màn hình "Khảo sát - Nhận quà" trên ứng dụng.') }}
-                            </p>
+                    <div class="fb-q-panel-header">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="fb-q-header-icon">
+                                <i class="ti ti-clipboard-list"></i>
+                            </span>
+                            <div>
+                                <h3 class="fw-bold text-dark mb-1" style="font-size: 17px; letter-spacing: -0.01em;">
+                                    {{ __('Bộ câu hỏi Khảo sát nhận quà trên App') }}
+                                </h3>
+                                <p class="text-muted mb-0" style="font-size: 13px;">
+                                    {{ __('Thêm, sửa, xóa, bật/tắt hoặc đổi thứ tự câu hỏi — đồng bộ trực tiếp lên ứng dụng Chăm Con 360.') }}
+                                </p>
+                            </div>
                         </div>
                         <div class="d-flex flex-wrap align-items-center gap-2">
-                            <span id="sqSummaryCountBadge" class="badge bg-teal-lt text-teal fw-bold px-2.5 py-2 fs-12">
-                                <i class="ti ti-eye me-1"></i>
-                                <span>{{ $activeQuestionCount }} / {{ count($surveyQuestions) }} {{ __('câu đang hiển thị trên App') }}</span>
-                            </span>
                             <button type="button"
-                                    class="btn btn-outline-teal fw-semibold px-3 d-inline-flex align-items-center gap-1.5"
-                                    style="height: 38px; border-radius: 9px;"
+                                    class="btn-fb-outline-teal"
                                     onclick="openSurveyPreviewModal()">
-                                <i class="ti ti-device-mobile fs-17"></i>
+                                <i class="ti ti-device-mobile" style="font-size: 17px;"></i>
                                 <span>{{ __('Xem trước trên App') }}</span>
                             </button>
                             <button type="button"
-                                    class="btn text-white fw-bold px-3.5 d-inline-flex align-items-center gap-1.5"
-                                    style="background-color: #1F7A80; height: 38px; border-radius: 9px;"
+                                    class="btn-fb-primary-teal"
                                     onclick="openCreateQuestionModal()">
-                                <i class="ti ti-plus fs-17"></i>
+                                <i class="ti ti-plus" style="font-size: 17px;"></i>
                                 <span>{{ __('Thêm câu hỏi mới') }}</span>
                             </button>
                         </div>
                     </div>
 
-                    <div class="card-body p-3.5 bg-light bg-opacity-50">
+                    {{-- Thanh tóm tắt trạng thái bộ câu hỏi --}}
+                    <div class="fb-q-stats-bar" id="sqStatsBar">
+                        <span class="fb-q-stat-pill" id="sqStatTotal">
+                            <i class="ti ti-list-numbers text-secondary"></i>
+                            <span>{{ __('Tổng:') }} <strong>{{ count($surveyQuestions) }}</strong> {{ __('câu hỏi') }}</span>
+                        </span>
+                        <span class="fb-q-stat-pill is-teal" id="sqStatActive">
+                            <i class="ti ti-eye"></i>
+                            <span>{{ __('Đang bật trên App:') }} <strong>{{ $activeQuestionCount }}</strong></span>
+                        </span>
+                        <span class="fb-q-stat-pill is-amber" id="sqStatHidden">
+                            <i class="ti ti-eye-off"></i>
+                            <span>{{ __('Tạm ẩn:') }} <strong>{{ count($surveyQuestions) - $activeQuestionCount }}</strong></span>
+                        </span>
+                        <span class="fb-q-stat-pill is-rose" id="sqStatRequired">
+                            <i class="ti ti-asterisk"></i>
+                            <span>{{ __('Bắt buộc:') }} <strong>{{ count(array_filter($surveyQuestions, static fn ($q) => !empty($q['is_required']))) }}</strong></span>
+                        </span>
+                    </div>
+
+                    <div class="fb-q-list-body">
                         {{-- Cảnh báo nếu không có câu hỏi nào đang bật --}}
                         <div id="sqZeroActiveWarning" class="alert alert-warning d-flex align-items-center gap-2 rounded-3 mb-3 {{ $activeQuestionCount > 0 ? 'd-none' : '' }}">
                             <i class="ti ti-alert-triangle fs-20 text-warning flex-shrink-0"></i>
-                            <div class="fs-13">
+                            <div style="font-size: 13px;">
                                 <strong>{{ __('Chú ý:') }}</strong>
                                 {{ __('Hiện không có câu hỏi nào đang bật hiển thị. Người dùng trên App sẽ thấy thông báo tạm đóng bài khảo sát cho đến khi bạn bật ít nhất 1 câu hỏi.') }}
                             </div>
                         </div>
 
                         {{-- Danh sách câu hỏi --}}
-                        <div id="surveyQuestionList" class="d-flex flex-column gap-2.5"></div>
+                        <div id="surveyQuestionList" class="fb-q-list-stack"></div>
                     </div>
                 </div>
             </div> {{-- /#paneSurveyQuestions --}}
@@ -1176,14 +1501,23 @@
         function updateQuestionCounters() {
             var total = _surveyQuestions.length;
             var activeCount = _surveyQuestions.filter(function (q) { return !!q.is_active; }).length;
+            var hiddenCount = total - activeCount;
+            var requiredCount = _surveyQuestions.filter(function (q) { return !!q.is_required; }).length;
 
             var tabBadge = document.getElementById('tabActiveQuestionBadge');
             if (tabBadge) tabBadge.textContent = activeCount + ' đang bật';
 
-            var summaryBadge = document.getElementById('sqSummaryCountBadge');
-            if (summaryBadge) {
-                summaryBadge.innerHTML = '<i class="ti ti-eye me-1"></i><span>' + activeCount + ' / ' + total + ' câu đang hiển thị trên App</span>';
-            }
+            var statTotal = document.getElementById('sqStatTotal');
+            if (statTotal) statTotal.innerHTML = '<i class="ti ti-list-numbers text-secondary"></i><span>Tổng: <strong>' + total + '</strong> câu hỏi</span>';
+
+            var statActive = document.getElementById('sqStatActive');
+            if (statActive) statActive.innerHTML = '<i class="ti ti-eye"></i><span>Đang bật trên App: <strong>' + activeCount + '</strong></span>';
+
+            var statHidden = document.getElementById('sqStatHidden');
+            if (statHidden) statHidden.innerHTML = '<i class="ti ti-eye-off"></i><span>Tạm ẩn: <strong>' + hiddenCount + '</strong></span>';
+
+            var statRequired = document.getElementById('sqStatRequired');
+            if (statRequired) statRequired.innerHTML = '<i class="ti ti-asterisk"></i><span>Bắt buộc: <strong>' + requiredCount + '</strong></span>';
 
             var zeroWarn = document.getElementById('sqZeroActiveWarning');
             if (zeroWarn) {
@@ -1199,10 +1533,10 @@
 
             if (!_surveyQuestions || _surveyQuestions.length === 0) {
                 container.innerHTML = '<div class="text-center py-5 bg-white rounded-3 border">'
-                    + '<div class="rounded-circle bg-teal-lt text-teal d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px;"><i class="ti ti-clipboard-off fs-28"></i></div>'
+                    + '<div class="rounded-circle bg-teal-lt text-teal d-inline-flex align-items-center justify-content-center mb-3" style="width: 58px; height: 58px;"><i class="ti ti-clipboard-off" style="font-size: 28px;"></i></div>'
                     + '<h4 class="fw-bold text-dark mb-1">Chưa có câu hỏi khảo sát nào</h4>'
-                    + '<p class="text-muted fs-13 mb-3">Hãy thêm câu hỏi đầu tiên để hiển thị trên màn hình Khảo sát nhận quà.</p>'
-                    + '<button type="button" class="btn text-white fw-bold px-3.5" style="background-color:#1F7A80; border-radius:9px;" onclick="openCreateQuestionModal()"><i class="ti ti-plus me-1"></i>Thêm câu hỏi đầu tiên</button>'
+                    + '<p class="text-muted mb-3" style="font-size: 13.5px;">Hãy thêm câu hỏi đầu tiên để hiển thị trên màn hình Khảo sát nhận quà.</p>'
+                    + '<button type="button" class="btn-fb-primary-teal" onclick="openCreateQuestionModal()"><i class="ti ti-plus"></i><span>Thêm câu hỏi đầu tiên</span></button>'
                     + '</div>';
                 return;
             }
@@ -1214,62 +1548,65 @@
                 var isLast = index === _surveyQuestions.length - 1;
                 if (q.is_active) activeSeq++;
 
-                var orderLabel = q.is_active ? ('Câu ' + activeSeq) : 'Đang ẩn';
+                var orderLabel = q.is_active ? ('Câu ' + activeSeq) : 'Tạm ẩn';
 
                 // Preview nội dung phụ theo loại câu hỏi
                 var extraPreview = '';
                 if (q.type === 'rating') {
-                    extraPreview = '<div class="d-flex align-items-center gap-1 mt-2 text-warning">'
-                        + '<i class="ti ti-star-filled fs-15"></i><i class="ti ti-star-filled fs-15"></i><i class="ti ti-star-filled fs-15"></i><i class="ti ti-star-filled fs-15"></i><i class="ti ti-star-filled fs-15"></i>'
-                        + '<span class="text-muted fs-12 ms-1.5">Thang đánh giá 1 – 5 sao</span></div>';
+                    extraPreview = '<div class="fb-q-rating-strip">'
+                        + '<span class="fb-q-stars">'
+                        + '<i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i><i class="ti ti-star-filled"></i>'
+                        + '</span>'
+                        + '<span style="font-size: 12.5px; font-weight: 600; color: #92400e;">Thang đánh giá 1 – 5 sao</span>'
+                        + '<span style="font-size: 11.5px; color: #b45309;">• Tự gợi ý đánh giá Store khi ≥ 4 sao</span>'
+                        + '</div>';
                 } else if ((q.type === 'single_choice' || q.type === 'multiple_choice') && Array.isArray(q.options)) {
                     var optIcon = q.type === 'single_choice' ? 'ti ti-circle' : 'ti ti-square';
-                    extraPreview = '<div class="d-flex flex-wrap gap-1.5 mt-2">'
+                    extraPreview = '<div class="fb-q-options-wrap">'
                         + q.options.map(function (opt) {
-                            return '<span class="fb-q-option-chip"><i class="' + optIcon + ' fs-12 text-teal"></i>' + _escHtml(opt) + '</span>';
+                            return '<span class="fb-q-option-chip"><i class="' + optIcon + ' text-teal" style="font-size: 13px; flex-shrink: 0;"></i><span>' + _escHtml(opt) + '</span></span>';
                         }).join('')
                         + '</div>';
                 } else if (q.type === 'text') {
                     var maxLen = q.max_length || 500;
-                    extraPreview = '<div class="d-flex flex-wrap align-items-center gap-2 mt-2 fs-12 text-muted">'
-                        + '<span class="fb-q-option-chip"><i class="ti ti-ruler-2 fs-12 text-blue"></i>Tối đa ' + maxLen + ' ký tự</span>'
-                        + (q.placeholder ? '<span class="text-muted fst-italic">Gợi ý: "' + _escHtml(q.placeholder) + '"</span>' : '')
+                    var phText = q.placeholder ? ('“' + _escHtml(q.placeholder) + '”') : 'Ô nhập văn bản tự do nhiều dòng...';
+                    extraPreview = '<div class="fb-q-text-preview">'
+                        + '<span class="fst-italic"><i class="ti ti-pencil me-1 text-muted"></i>' + phText + '</span>'
+                        + '<span class="badge bg-blue-lt text-blue fw-semibold" style="font-size: 11.5px; padding: 4px 9px;">Tối đa ' + maxLen + ' ký tự</span>'
                         + '</div>';
                 }
 
                 return '<div class="fb-q-card ' + (q.is_active ? '' : 'is-inactive') + '" data-qid="' + q.id + '">'
-                    + '<div class="d-flex flex-column flex-md-row align-items-start gap-3">'
-                    // Cột thứ tự + mũi tên lên/xuống
-                    + '<div class="fb-q-order-box flex-shrink-0">'
+                    // Cột 1: Số thứ tự + nút đẩy lên/xuống
+                    + '<div class="fb-q-order-box">'
                     + '<span class="fb-q-order-badge">' + orderLabel + '</span>'
-                    + '<div class="d-flex gap-1">'
-                    + '<button type="button" class="fb-q-move-btn" title="Đẩy lên" ' + (isFirst ? 'disabled' : '') + ' onclick="moveSurveyQuestion(' + q.id + ', -1)"><i class="ti ti-arrow-up fs-14"></i></button>'
-                    + '<button type="button" class="fb-q-move-btn" title="Đẩy xuống" ' + (isLast ? 'disabled' : '') + ' onclick="moveSurveyQuestion(' + q.id + ', 1)"><i class="ti ti-arrow-down fs-14"></i></button>'
+                    + '<div class="fb-q-move-group">'
+                    + '<button type="button" class="fb-q-move-btn" title="Đẩy lên vị trí trước" ' + (isFirst ? 'disabled' : '') + ' onclick="moveSurveyQuestion(' + q.id + ', -1)"><i class="ti ti-arrow-up" style="font-size: 14px;"></i></button>'
+                    + '<button type="button" class="fb-q-move-btn" title="Đẩy xuống vị trí sau" ' + (isLast ? 'disabled' : '') + ' onclick="moveSurveyQuestion(' + q.id + ', 1)"><i class="ti ti-arrow-down" style="font-size: 14px;"></i></button>'
                     + '</div>'
                     + '</div>'
-                    // Nội dung chính của câu hỏi
-                    + '<div class="flex-grow-1 min-w-0">'
-                    + '<div class="d-flex flex-wrap align-items-center gap-1.5 mb-1.5">'
-                    + '<span class="badge ' + meta.badgeClass + ' fw-semibold fs-11 px-2 py-1"><i class="' + meta.icon + ' me-1"></i>' + meta.label + '</span>'
+                    // Cột 2: Nội dung chính của câu hỏi (full width ở giữa)
+                    + '<div class="fb-q-content">'
+                    + '<div class="fb-q-meta-row">'
+                    + '<span class="badge ' + meta.badgeClass + ' fw-semibold" style="font-size: 11.5px; padding: 5px 9px;"><i class="' + meta.icon + ' me-1"></i>' + meta.label + '</span>'
                     + (q.is_required
-                        ? '<span class="badge bg-red-lt text-red fw-semibold fs-11 px-2 py-1">Bắt buộc</span>'
-                        : '<span class="badge bg-secondary-lt text-muted fw-semibold fs-11 px-2 py-1">Không bắt buộc</span>')
-                    + (!q.is_active ? '<span class="badge bg-warning-lt text-warning fw-semibold fs-11 px-2 py-1"><i class="ti ti-eye-off me-1"></i>Đang ẩn khỏi App</span>' : '')
+                        ? '<span class="badge bg-red-lt text-red fw-semibold" style="font-size: 11.5px; padding: 5px 9px;">Bắt buộc</span>'
+                        : '<span class="badge bg-secondary-lt text-muted fw-semibold" style="font-size: 11.5px; padding: 5px 9px;">Không bắt buộc</span>')
+                    + (!q.is_active ? '<span class="badge bg-warning-lt text-warning fw-semibold" style="font-size: 11.5px; padding: 5px 9px;"><i class="ti ti-eye-off me-1"></i>Đang ẩn khỏi App</span>' : '')
                     + '</div>'
-                    + '<div class="fw-bold text-dark fs-15" style="line-height: 1.4;">' + _escHtml(q.title) + '</div>'
-                    + (q.description ? '<div class="text-muted fs-12.5 mt-1">' + _escHtml(q.description) + '</div>' : '')
+                    + '<div class="fb-q-title">' + _escHtml(q.title) + '</div>'
+                    + (q.description ? '<div class="fb-q-desc">' + _escHtml(q.description) + '</div>' : '')
                     + extraPreview
                     + '</div>'
-                    // Cột công tắc bật/tắt + nút Sửa/Xóa
-                    + '<div class="d-flex flex-row flex-md-column align-items-center align-items-md-end justify-content-between gap-2.5 flex-shrink-0 w-100 w-md-auto pt-2 pt-md-0 border-top border-md-0">'
-                    + '<label class="form-check form-switch d-inline-flex align-items-center gap-2 m-0 cursor-pointer">'
-                    + '<input class="form-check-input m-0" type="checkbox" ' + (q.is_active ? 'checked' : '') + ' onchange="toggleSurveyQuestion(' + q.id + ', this.checked)" style="width: 38px; height: 20px;">'
-                    + '<span class="fs-12 fw-semibold ' + (q.is_active ? 'text-teal' : 'text-muted') + '">' + (q.is_active ? 'Đang bật' : 'Tạm ẩn') + '</span>'
+                    // Cột 3: Công tắc bật/tắt + nút Chỉnh sửa / Xóa
+                    + '<div class="fb-q-actions-col">'
+                    + '<label class="form-check form-switch fb-q-switch-pill ' + (q.is_active ? 'is-on' : '') + '" title="Bật/tắt hiển thị câu hỏi này trên App">'
+                    + '<input class="form-check-input" type="checkbox" ' + (q.is_active ? 'checked' : '') + ' onchange="toggleSurveyQuestion(' + q.id + ', this.checked)">'
+                    + '<span style="font-size: 12.5px; font-weight: 700; color: ' + (q.is_active ? '#155A5E' : '#64748b') + ';">' + (q.is_active ? 'Đang bật' : 'Tạm ẩn') + '</span>'
                     + '</label>'
-                    + '<div class="d-flex align-items-center gap-1.5">'
-                    + '<button type="button" class="btn-action-fb btn-action-vip" onclick="openEditQuestionModal(' + q.id + ')"><i class="ti ti-edit"></i><span>Sửa</span></button>'
+                    + '<div class="fb-q-btn-row">'
+                    + '<button type="button" class="btn-action-fb btn-action-vip" onclick="openEditQuestionModal(' + q.id + ')"><i class="ti ti-edit"></i><span>Chỉnh sửa</span></button>'
                     + '<button type="button" class="btn-action-fb btn-action-reject" onclick="deleteSurveyQuestion(' + q.id + ')"><i class="ti ti-trash"></i><span>Xóa</span></button>'
-                    + '</div>'
                     + '</div>'
                     + '</div>'
                     + '</div>';

@@ -114,7 +114,8 @@
                             <span>{{ __('Danh sách đáp án lựa chọn') }} <span class="text-danger">*</span></span>
                         </label>
                         <button type="button"
-                                class="btn btn-sm btn-outline-teal fw-semibold d-inline-flex align-items-center gap-1"
+                                class="btn-fb-outline-teal"
+                                style="height: 32px; padding: 4px 12px; font-size: 12px; border-radius: 8px;"
                                 onclick="addSurveyOptionRow('')">
                             <i class="ti ti-plus"></i>
                             <span>{{ __('Thêm đáp án') }}</span>
