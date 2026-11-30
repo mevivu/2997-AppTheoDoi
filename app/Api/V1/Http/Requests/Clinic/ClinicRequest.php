@@ -15,13 +15,13 @@ class ClinicRequest extends BaseRequest
     {
         return [
             'page' => ['nullable', 'integer', 'min:1'],
-            'limit' => ['nullable', 'integer', 'min:1'],
-            'name'=>['nullable','string'],
-            'clinic_type_id'=>['nullable','integer','exists:clinic_types,id'],
-            'province_id'=>['nullable','integer','exists:provinces,id'],
-            'district_id'=>['nullable','integer','exists:districts,id'],
-            'ward_id'=>['nullable','integer','exists:wards,id'],
-            'opening_time'=>['nullable','string'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'name' => ['nullable', 'string', 'max:255'],
+            'clinic_type_id' => ['nullable', 'integer', 'exists:clinic_types,id'],
+            'province_id' => ['nullable', 'integer', 'exists:provinces,id'],
+            'district_id' => ['nullable', 'integer'],
+            'ward_id' => ['nullable', 'integer', 'exists:wards,id'],
+            'opening_time' => ['nullable', 'string', 'max:20'],
         ];
     }
 }

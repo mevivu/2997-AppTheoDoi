@@ -30,10 +30,9 @@ class ClinicService implements ClinicServiceInterface
 
     public function search(array $filters)
     {
-        $page = $filters['page'] ?? 1;
-        $limit = $filters['limit'] ?? 10;
+        $page = max(1, (int) ($filters['page'] ?? 1));
+        $limit = min(50, max(1, (int) ($filters['limit'] ?? 10)));
 
         return $this->repository->search($filters, $limit, $page);
-
     }
 }
