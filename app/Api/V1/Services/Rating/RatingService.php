@@ -262,7 +262,11 @@ class RatingService implements RatingServiceInterface
         });
 
         $newFilename = uniqid() . '-certificate-' . time() . '.jpg';
-        $newImagePath = public_path('uploads/images/certificates/' . $newFilename);
+        $certDir = public_path('uploads/images/certificates');
+        if (!is_dir($certDir)) {
+            mkdir($certDir, 0755, true);
+        }
+        $newImagePath = $certDir . DIRECTORY_SEPARATOR . $newFilename;
         $path = '/public/uploads/images/certificates/' . $newFilename;
 
         $img->save($newImagePath, 95, 'jpg');

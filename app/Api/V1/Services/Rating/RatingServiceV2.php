@@ -161,7 +161,7 @@ class RatingServiceV2 extends RatingService implements RatingServiceV2Interface
         $data['label'] = $band['label'];
         $data['parent_action'] = $band['parent_action'];
 
-        $certDescription = "Đã xuất sắc nhận được kết quả đánh giá trực tuyến\nbằng cách hoàn thành Bài kiểm tra IQ nâng cao V2 của\nCHAMCON360.";
+        $certDescription = "Đã xuất sắc nhận được kết quả đánh giá trực tuyến\nbằng cách hoàn thành Bài kiểm tra IQ nâng cao của\nCHAMCON360.";
         $path = $this->createCertificate($childName, "IQ: {$wechslerIq}", $certDescription, now());
         $data['badge_image'] = $path;
         $data['status'] = VerifiedStatus::Active;
