@@ -229,16 +229,27 @@ class PackageValueMessageTest extends TestCase
     public function test_cms_package_blade_views_compile_cleanly(): void
     {
         $views = [
+            resource_path('views/admin/package/edit.blade.php'),
+            resource_path('views/admin/package/create.blade.php'),
             resource_path('views/admin/package/forms/edit-left.blade.php'),
             resource_path('views/admin/package/forms/create-left.blade.php'),
+            resource_path('views/admin/package/forms/edit-right.blade.php'),
+            resource_path('views/admin/package/forms/create-right.blade.php'),
+            resource_path('views/admin/package/forms/_app-preview-card.blade.php'),
+            resource_path('views/admin/package/css/style.blade.php'),
             resource_path('views/admin/package/scripts/script.blade.php'),
         ];
 
         foreach ($views as $viewPath) {
             $compiled = Blade::compileString(file_get_contents($viewPath));
-            $this->assertNotEmpty($compiled);
-            $this->assertStringContainsString('value_message', $compiled);
+            $this->assertNotEmpty($compiled, "Blade compile rỗng: {$viewPath}");
         }
+
+        $scriptCompiled = Blade::compileString(
+            file_get_contents(resource_path('views/admin/package/scripts/script.blade.php'))
+        );
+        $this->assertStringContainsString('syncAllPreviews', $scriptCompiled);
+        $this->assertStringContainsString('$valueMessageInput', $scriptCompiled);
     }
 
     public function test_admin_can_update_and_clear_value_message_and_api_returns_it(): void

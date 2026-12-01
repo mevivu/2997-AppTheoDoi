@@ -4,6 +4,7 @@
 @push('libs-css')
     @include('admin.common.css.style')
     @include('admin.common.css.action')
+    @include('admin.package.css.style')
 @endpush
 
 @section('content')

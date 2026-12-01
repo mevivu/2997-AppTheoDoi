@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="{{ asset('/public/libs/select2/dist/css/select2-bootstrap-5-theme.min.css') }}">
     @include('admin.common.css.style')
     @include('admin.common.css.action')
+    @include('admin.package.css.style')
 @endpush
 
 @section('content')
