@@ -102,6 +102,9 @@
 
             $previewOriginal.text(formatCurrency(originalPrice));
             $previewFinal.text(formatCurrency(finalPrice));
+            if (typeof updateValueMessagePreview === 'function') {
+                updateValueMessagePreview();
+            }
         }
 
         // Event listeners
@@ -190,5 +193,107 @@
         }
 
         $isSaleSelect.on('change', toggleSaleDates);
+
+        // ==========================================
+        // Value Message (Thông điệp thẻ gói) Logic
+        // ==========================================
+        const DEFAULT_VALUE_SUFFIX = 'Giúp cha mẹ đồng hành cùng con phát triển toàn diện Thân – Tâm – Trí, khám phá tiềm năng và định hướng nghề nghiệp tương lai.';
+        const $valueMessageInput = $('#package_value_message');
+        const $valueMessageCounter = $('#value_message_char_count');
+        const $valueMessagePreviewText = $('#value_message_preview_text');
+        const $typeSelect = $('select[name="type"]');
+        const $daysInput = $('input[name="days"]');
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function computeCurrentFinalPrice() {
+            const type = $discountType.val();
+            const originalPrice = getOriginalPrice();
+            const discountValue = parseFloat($valueHidden.val()) || 0;
+            if (type === 'percent' && discountValue > 0) {
+                const clamped = Math.min(100, Math.max(0, discountValue));
+                return Math.max(0, Math.round(originalPrice - (originalPrice * (clamped / 100))));
+            }
+            if (type === 'fixed' && discountValue > 0) {
+                return Math.max(0, Math.round(originalPrice - discountValue));
+            }
+            return originalPrice;
+        }
+
+        function computeDailyPriceLabel() {
+            const finalPrice = computeCurrentFinalPrice();
+            const typeVal = String($typeSelect.val() || '').trim();
+            const months = /^\d+$/.test(typeVal) ? parseInt(typeVal, 10) : 0;
+            let days = months > 0 ? months * 30 : (parseInt($daysInput.val(), 10) || 0);
+            if (days <= 0 || finalPrice <= 0) {
+                return 'Chỉ 1.000 đ/ngày';
+            }
+            const daily = Math.round(finalPrice / days);
+            if (daily <= 0) {
+                return 'Chỉ 1.000 đ/ngày';
+            }
+            return 'Chỉ ' + new Intl.NumberFormat('vi-VN').format(daily) + ' đ/ngày';
+        }
+
+        function updateValueMessagePreview() {
+            if (!$valueMessageInput.length) return;
+            const raw = String($valueMessageInput.val() || '');
+            $valueMessageCounter.text(raw.length + ' / 500');
+
+            const trimmed = raw.trim();
+            if (!trimmed) {
+                $valueMessagePreviewText.html('<span class="text-muted fst-normal">Đang để trống — khung thông điệp sẽ ẩn trên thẻ gói này.</span>');
+                return;
+            }
+
+            const resolved = trimmed.replace(/\{daily_price\}/gi, computeDailyPriceLabel());
+            const sepMatch = resolved.match(/\s+[-–]\s+/);
+            if (sepMatch && sepMatch.index > 0) {
+                const head = resolved.slice(0, sepMatch.index);
+                const tail = resolved.slice(sepMatch.index + sepMatch[0].length);
+                $valueMessagePreviewText.html(
+                    '<strong style="color:#135D62;">' + escapeHtml(head) + '</strong>' +
+                    ' - ' + escapeHtml(tail)
+                );
+            } else {
+                $valueMessagePreviewText.text(resolved);
+            }
+        }
+
+        $('#btn_generate_value_message').on('click', function() {
+            const generated = computeDailyPriceLabel() + ' - ' + DEFAULT_VALUE_SUFFIX;
+            $valueMessageInput.val(generated).trigger('input');
+        });
+
+        $('#btn_insert_daily_price_token').on('click', function() {
+            const el = $valueMessageInput.get(0);
+            if (!el) return;
+            const token = '{daily_price}';
+            const start = el.selectionStart ?? el.value.length;
+            const end = el.selectionEnd ?? el.value.length;
+            const nextVal = el.value.slice(0, start) + token + el.value.slice(end);
+            $valueMessageInput.val(nextVal.slice(0, 500)).trigger('input');
+            el.focus();
+            const cursorPos = Math.min(500, start + token.length);
+            if (typeof el.setSelectionRange === 'function') {
+                el.setSelectionRange(cursorPos, cursorPos);
+            }
+        });
+
+        $('#btn_clear_value_message').on('click', function() {
+            $valueMessageInput.val('').trigger('input');
+        });
+
+        $valueMessageInput.on('input change', updateValueMessagePreview);
+        $typeSelect.on('change', updateValueMessagePreview);
+        $daysInput.on('input change', updateValueMessagePreview);
+        updateValueMessagePreview();
     });
 </script>

@@ -42,6 +42,12 @@ class PackageService implements PackageServiceInterface
     protected function prepareData(array $data): array
     {
         $data['description'] = json_encode($data['description'] ?? []);
+        if (array_key_exists('value_message', $data)) {
+            $trimmedValueMessage = trim((string) ($data['value_message'] ?? ''));
+            $data['value_message'] = $trimmedValueMessage !== ''
+                ? mb_substr($trimmedValueMessage, 0, 500)
+                : null;
+        }
         $discountType = $data['discount_type'] ?? 'none';
 
         if (empty($discountType) || $discountType === 'none') {

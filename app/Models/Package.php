@@ -25,6 +25,8 @@ class Package extends Model
         'days',
         /* Mô tả gói dịch vụ */
         'description',
+        /* Thông điệp giá trị hiển thị trên thẻ gói */
+        'value_message',
         /* Trạng thái của gói dịch vụ */
         'status',
         /* Loại gói dịch vụ (1 tháng, 3 tháng, 6 tháng, 1 năm) */

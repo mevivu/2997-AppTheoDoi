@@ -255,6 +255,58 @@
                 </div>
             </div>
 
+            <!-- value_message (Thông điệp hiển thị trên thẻ gói) -->
+            @php
+                $currentValueMessage = old('value_message', '');
+            @endphp
+            <div class="col-12">
+                <div class="card border rounded-3 mb-3 p-3" style="background-color: #f0fafa; border-color: #cde7e8 !important; color: #1e293b !important;">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <h6 class="fw-bold mb-0 d-flex align-items-center" style="color: #135D62;">
+                            <i class="ti ti-sparkles me-2 fs-3"></i> @lang('Thông điệp hiển thị trên thẻ gói (Slogan / Giá theo ngày)')
+                        </h6>
+                        <span class="badge bg-white border text-dark fw-semibold" id="value_message_char_count">
+                            {{ mb_strlen((string) $currentValueMessage) }} / 500
+                        </span>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <button type="button" class="btn btn-sm btn-primary" id="btn_generate_value_message">
+                            <i class="ti ti-wand me-1"></i> @lang('Tự tạo theo giá gói')
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-teal" id="btn_insert_daily_price_token" style="color: #135D62; border-color: #1F7A80; background-color: #ffffff;">
+                            <i class="ti ti-code me-1"></i> @lang('Chèn biến {daily_price}')
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn_clear_value_message" style="background-color: #ffffff;">
+                            <i class="ti ti-eraser me-1"></i> @lang('Xóa trống (Ẩn trên App)')
+                        </button>
+                    </div>
+
+                    <textarea name="value_message"
+                              id="package_value_message"
+                              class="form-control text-dark @error('value_message') is-invalid @enderror"
+                              rows="3"
+                              maxlength="500"
+                              style="background-color: #ffffff !important; color: #0f172a !important;"
+                              placeholder="Ví dụ: Chỉ 1.000 đ/ngày - Giúp cha mẹ đồng hành cùng con phát triển toàn diện Thân – Tâm – Trí, khám phá tiềm năng và định hướng nghề nghiệp tương lai.">{{ $currentValueMessage }}</textarea>
+                    @error('value_message')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+
+                    <small class="text-muted d-block mt-1">
+                        <i class="ti ti-info-circle"></i>
+                        @lang('Nhập tự do nội dung hiển thị dưới mỗi thẻ gói trên ứng dụng (tối đa 500 ký tự). Nếu dùng')
+                        <code>{daily_price}</code>,
+                        @lang('App sẽ tự động thay bằng đơn giá/ngày thực tế (ví dụ: "Chỉ 1.000 đ/ngày"). Để trống nếu muốn ẩn khung thông điệp của gói này.')
+                    </small>
+
+                    <div class="mt-2 p-2 px-3 rounded-3 border text-center fst-italic" id="value_message_preview_box" style="background-color: #ffffff; border-color: #cbe3e4 !important; color: #284F52; font-size: 0.9rem;">
+                        <span class="text-muted small d-block fst-normal mb-1">@lang('Xem trước trên App:')</span>
+                        <div id="value_message_preview_text"></div>
+                    </div>
+                </div>
+            </div>
+
             <!-- description -->
             <div class="col-12">
                 <div class="mb-3">

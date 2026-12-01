@@ -23,7 +23,11 @@ class PackageResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'price' => (float) $this->price,
+            'days' => $this->days !== null ? (int) $this->days : null,
             'description' => json_decode($this->description),
+            'value_message' => $this->value_message !== null && trim((string) $this->value_message) !== ''
+                ? trim((string) $this->value_message)
+                : null,
             'type' => $this->type,
             'code' => $this->code,
             'discount_type' => $this->discount_type?->value ?? 'none',

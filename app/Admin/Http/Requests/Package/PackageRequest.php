@@ -22,6 +22,7 @@ class PackageRequest extends BaseRequest
             'name' => ['required', 'string'],
             'description' => ['nullable', 'array'],
             'description.*' => ['nullable', 'string'],
+            'value_message' => ['nullable', 'string', 'max:500'],
             'price' => ['required', 'string'],
             'days' => ['required', 'numeric'],
             'type' => ['required', new Enum(PackageType::class)],
@@ -44,6 +45,7 @@ class PackageRequest extends BaseRequest
             'id' => ['required', 'exists:App\Models\Package,id'],
             'name' => ['required', 'string'],
             'description' => ['nullable'],
+            'value_message' => ['nullable', 'string', 'max:500'],
             'price' => ['required', 'string'],
             'days' => ['required', 'numeric'],
             'type' => ['required', new Enum(PackageType::class)],
@@ -85,6 +87,7 @@ class PackageRequest extends BaseRequest
     public function attributes(): array
     {
         return [
+            'value_message' => __('Thông điệp hiển thị trên thẻ gói'),
             'sale_title' => __('Tiêu đề Flash Sale'),
             'sale_start_at' => __('Thời gian bắt đầu sale'),
             'sale_end_at' => __('Thời gian kết thúc sale'),
@@ -94,6 +97,7 @@ class PackageRequest extends BaseRequest
     public function messages(): array
     {
         return [
+            'value_message.max' => __('Thông điệp hiển thị trên thẻ gói không được vượt quá 500 ký tự.'),
             'sale_title.max' => __('Tiêu đề Flash Sale không được vượt quá 255 ký tự.'),
             'sale_end_at.after_or_equal' => __('Thời gian kết thúc sale phải sau hoặc bằng thời gian bắt đầu sale.'),
         ];
