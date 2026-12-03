@@ -26,6 +26,9 @@ class ExpertService implements ExpertServiceInterface
         $qualifications = $data['qualifications'] ?? [];
         unset($data['qualifications']);
         $data['is_verified'] = !empty($data['is_verified']);
+        $data['role'] = isset($data['role']) && trim((string) $data['role']) !== ''
+            ? trim((string) $data['role'])
+            : null;
 
         DB::beginTransaction();
         try {
@@ -46,6 +49,9 @@ class ExpertService implements ExpertServiceInterface
         $qualifications = $data['qualifications'] ?? [];
         unset($data['qualifications']);
         $data['is_verified'] = !empty($data['is_verified']);
+        $data['role'] = isset($data['role']) && trim((string) $data['role']) !== ''
+            ? trim((string) $data['role'])
+            : null;
 
         DB::beginTransaction();
         try {

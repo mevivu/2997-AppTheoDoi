@@ -27,6 +27,7 @@ class ExpertDataTable extends BaseDataTable
             'avatar' => 'admin.experts.datatable.avatar',
             'council_type' => 'admin.experts.datatable.council_type',
             'editlink' => 'admin.experts.datatable.editlink',
+            'title' => 'admin.experts.datatable.title',
             'is_verified' => 'admin.experts.datatable.is-verified',
             'status' => 'admin.experts.datatable.status',
             'checkbox' => 'admin.common.checkbox',
@@ -67,6 +68,7 @@ class ExpertDataTable extends BaseDataTable
             'avatar' => $this->view['avatar'],
             'council_type' => $this->view['council_type'],
             'name' => $this->view['editlink'],
+            'title' => $this->view['title'],
             'is_verified' => $this->view['is_verified'],
             'status' => $this->view['status'],
         ];
@@ -82,6 +84,6 @@ class ExpertDataTable extends BaseDataTable
 
     protected function setCustomRawColumns(): void
     {
-        $this->customRawColumns = ['avatar', 'council_type', 'name', 'is_verified', 'status', 'action', 'checkbox'];
+        $this->customRawColumns = ['avatar', 'council_type', 'name', 'title', 'is_verified', 'status', 'action', 'checkbox'];
     }
 }

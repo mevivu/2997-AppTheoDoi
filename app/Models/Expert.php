@@ -26,6 +26,8 @@ class Expert extends Model
         'name',
         /** Chức danh / Học vị / Vị trí đảm nhiệm (ThS, TS, BS. CKII, Giảng viên, Chủ tịch...) */
         'title',
+        /** Vai trò đảm nhiệm của chuyên gia tại Chăm Con 360 */
+        'role',
         /** Bệnh viện / Viện nghiên cứu công tác */
         'hospital',
         /** Đơn vị / Cơ quan / Doanh nghiệp công tác */

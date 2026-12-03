@@ -35,9 +35,10 @@
                 <div class="mb-3">
                     <label class="control-label">
                         <span class="ti ti-certificate"></span>
-                        {{ __('Chức danh / Học vị / Vị trí') }}: <span class="text-danger">*</span>
+                        {{ __('Giới thiệu / Chức danh / Học vị') }}: <span class="text-danger">*</span>
                     </label>
-                    <x-input name="title" :value="old('title', $instance->title)" :required="true" placeholder="{{ __('Chức danh') }}" />
+                    <x-input name="title" :value="old('title', $instance->title)" :required="true" placeholder="{{ __('VD: Nguyên Giám đốc điều hành Vinasoy, Chuyên gia tâm lý...') }}" />
+                    <small class="form-hint text-muted">{{ __('Hiển thị ở dòng "Giới thiệu:" trên thẻ Góc chuyên gia.') }}</small>
                 </div>
             </div>
 
@@ -49,6 +50,18 @@
                         {{ __('Cơ quan / Doanh nghiệp / Tổ chức') }}:
                     </label>
                     <x-input name="workplace" :value="old('workplace', $instance->workplace)" placeholder="{{ __('Doanh nghiệp / Tổ chức') }}" />
+                </div>
+            </div>
+
+            <!-- role -->
+            <div class="col-12">
+                <div class="mb-3">
+                    <label class="control-label">
+                        <span class="ti ti-briefcase"></span>
+                        {{ __('Vai trò tại Chăm Con 360') }}:
+                    </label>
+                    <textarea name="role" rows="2" maxlength="1000" class="form-control" placeholder="{{ __('VD: Cố vấn chiến lược cho CHĂM CON 360 / Tư vấn chuyên môn về chỉ số Cảm xúc EQ và chỉ số vượt khó AQ') }}">{{ old('role', $instance->role) }}</textarea>
+                    <small class="form-hint text-muted">{{ __('Hiển thị ở dòng "Vai trò:" ngoài danh sách và trong mục "Vai trò" của hồ sơ chi tiết.') }}</small>
                 </div>
             </div>
 

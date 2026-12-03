@@ -23,6 +23,7 @@ class ExpertResource extends JsonResource
             'council_name' => $this->council_type?->label(),
             'name' => $this->name,
             'title' => $this->title,
+            'role' => $this->role,
             'hospital' => $this->hospital,
             'workplace' => $this->workplace ?? $this->hospital,
             'avatar' => formatImageUrl($this->avatar),
