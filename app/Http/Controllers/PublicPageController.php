@@ -60,4 +60,15 @@ class PublicPageController extends Controller
 
         return view('public.privacy-policy', compact('settings', 'activeTab'));
     }
+
+    /**
+     * Display Terms of Service & Disclaimer tab directly.
+     */
+    public function terms(): View
+    {
+        $settings = $this->getSettings();
+        $activeTab = 'terms';
+
+        return view('public.privacy-policy', compact('settings', 'activeTab'));
+    }
 }

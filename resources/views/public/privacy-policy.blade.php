@@ -843,35 +843,78 @@
                 </section>
             </div>
 
-            <!-- TAB 2: TERMS OF SERVICE -->
+            <!-- TAB 2: TERMS OF SERVICE & DISCLAIMER -->
             <div id="tab-terms" class="tab-content {{ $activeTab == 'terms' ? 'active' : '' }}">
                 <section class="content-section">
                     <h2 class="section-title">
                         <span class="section-title-num">§</span>
-                        <span>Điều Khoản Sử Dụng Dịch Vụ</span>
+                        <span>Thông Báo Miễn Trừ Trách Nhiệm và Điều Khoản Sử Dụng Ứng Dụng Chăm Con 360</span>
                     </h2>
+
                     <p class="section-text">
-                        Chào mừng bạn đến với <strong>{{ $settings['site_name'] ?? 'Chăm Con 360' }}</strong>. Bằng việc tải về, đăng ký tài khoản hoặc sử dụng bất kỳ tính năng nào trên ứng dụng, bạn đồng ý tuân thủ các điều khoản sau:
+                        <strong>Chăm Con 360</strong> được xây dựng nhằm hỗ trợ cha mẹ theo dõi sự phát triển của trẻ theo thời gian, tham khảo các chỉ số và năng lực của trẻ, đồng thời cung cấp các nội dung, bài học và hoạt động nhằm hỗ trợ phát triển thể chất, trí tuệ và tâm lý phù hợp với từng giai đoạn.
                     </p>
 
-                    @if(!empty($settings['policy']))
-                        <div class="custom-admin-content" style="font-size: 15px; line-height: 1.8;">
-                            {!! $settings['policy'] !!}
+                    <div class="callout callout-warning" style="margin: 20px 0;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        <div>
+                            <strong>Lưu ý y tế quan trọng:</strong> Chăm Con 360 không phải là cơ sở khám chữa bệnh và không cung cấp dịch vụ chẩn đoán, điều trị hoặc chữa trị bất kỳ bệnh lý nào về thể chất, sức khỏe, tâm lý hoặc tinh thần.
                         </div>
-                    @else
-                        <h3 style="font-size: 17px; font-weight: 700; margin: 20px 0 10px;">1. Quy định chung</h3>
-                        <p class="section-text">
-                            Ứng dụng Chăm Con 360 là công cụ công nghệ hỗ trợ cha mẹ theo dõi, đánh giá và lưu trữ nhật ký phát triển của con. Ứng dụng cung cấp các dữ liệu tham khảo dựa trên chuẩn của WHO và không thay thế cho các chẩn đoán y khoa chính thức từ bác sĩ chuyên khoa.
-                        </p>
-                        <h3 style="font-size: 17px; font-weight: 700; margin: 20px 0 10px;">2. Điều kiện người dùng</h3>
-                        <p class="section-text">
-                            Người đăng ký và tạo tài khoản phải từ đủ 18 tuổi trở lên, là cha mẹ hoặc người giám hộ hợp pháp của trẻ.
-                        </p>
-                        <h3 style="font-size: 17px; font-weight: 700; margin: 20px 0 10px;">3. Quyền sở hữu trí tuệ</h3>
-                        <p class="section-text">
-                            Mọi nhãn hiệu, logo, bộ câu hỏi đánh giá IQ/EQ/AQ, giao diện và phần mềm thuộc bản quyền sở hữu của Công ty TNHH Thân Tâm Trí Việt Nam.
-                        </p>
-                    @endif
+                    </div>
+
+                    <h3 style="font-size: 17px; font-weight: 700; margin: 20px 0 10px;">1. Mục đích sử dụng</h3>
+                    <p class="section-text">
+                        Các thông tin, chỉ số, bài đánh giá, bài học, bài tập và nội dung được cung cấp trên ứng dụng chỉ mang tính chất tham khảo, theo dõi và hỗ trợ cha mẹ trong quá trình đồng hành cùng con.
+                    </p>
+                    <p class="section-text">
+                        Chăm Con 360 không phải là cơ sở khám chữa bệnh và không cung cấp dịch vụ chẩn đoán, điều trị hoặc chữa trị bất kỳ bệnh lý nào về thể chất, sức khỏe, tâm lý hoặc tinh thần.
+                    </p>
+
+                    <h3 style="font-size: 17px; font-weight: 700; margin: 20px 0 10px;">2. Không thay thế tư vấn chuyên môn</h3>
+                    <p class="section-text">
+                        Các nội dung trên ứng dụng không thay thế cho việc thăm khám, chẩn đoán hoặc tư vấn của bác sĩ, chuyên gia y tế, chuyên gia tâm lý hoặc các chuyên gia có chuyên môn phù hợp.
+                    </p>
+                    <p class="section-text">
+                        Khi trẻ có bất kỳ dấu hiệu bất thường nào về sức khỏe thể chất, tâm lý, cảm xúc hoặc hành vi, cha mẹ cần chủ động đưa trẻ đến cơ sở y tế hoặc đơn vị chuyên môn phù hợp để được thăm khám và tư vấn.
+                    </p>
+
+                    <h3 style="font-size: 17px; font-weight: 700; margin: 20px 0 10px;">3. Trách nhiệm của cha mẹ khi áp dụng</h3>
+                    <p class="section-text">
+                        Cha mẹ là người trực tiếp quyết định việc áp dụng các bài tập, hoạt động và hướng dẫn cho trẻ. Trước khi thực hiện, cha mẹ cần đọc kỹ, hiểu rõ nội dung, đánh giá mức độ phù hợp với độ tuổi, thể trạng và tình trạng thực tế của trẻ, đồng thời chủ động dừng lại nếu trẻ có biểu hiện bất thường hoặc không phù hợp.
+                    </p>
+                    <p class="section-text">
+                        Cha mẹ chịu trách nhiệm về việc lựa chọn và thực hành các hoạt động với trẻ. Chăm Con 360 không chịu trách nhiệm đối với các rủi ro, tổn thương hoặc hậu quả phát sinh do việc cha mẹ tự áp dụng các bài tập, hoạt động hoặc hướng dẫn cho trẻ mà không có sự giám sát, đánh giá và thực hiện phù hợp.
+                    </p>
+
+                    <h3 style="font-size: 17px; font-weight: 700; margin: 20px 0 10px;">4. Hình ảnh và nội dung minh họa</h3>
+                    <p class="section-text">
+                        Một số hình ảnh, video, đồ họa và mô phỏng trong ứng dụng được sử dụng nhằm minh họa hoặc giúp người dùng dễ hình dung nội dung, không nhất thiết phản ánh chính xác điều kiện thực tế hoặc là hướng dẫn thực hành trực tiếp.
+                    </p>
+                    <p class="section-text">
+                        Cha mẹ cần tự cân nhắc, đánh giá và nhận thức rõ mục đích minh họa của các hình ảnh, video, đồ họa trước khi áp dụng bất kỳ hoạt động nào cho trẻ.
+                    </p>
+
+                    <h3 style="font-size: 17px; font-weight: 700; margin: 20px 0 10px;">5. Xác nhận của người sử dụng</h3>
+                    <p class="section-text">
+                        Việc tiếp tục sử dụng ứng dụng đồng nghĩa với việc cha mẹ đã đọc, hiểu và đồng ý rằng Chăm Con 360 là công cụ hỗ trợ theo dõi và đồng hành cùng sự phát triển của trẻ, không thay thế cho dịch vụ y tế hoặc tư vấn chuyên môn, và cha mẹ có trách nhiệm đưa ra quyết định phù hợp, an toàn và có trách nhiệm đối với trẻ.
+                    </p>
+                    <p class="section-text">
+                        Nếu có bất kỳ nghi ngờ nào liên quan đến sức khỏe hoặc sự phát triển bất thường của trẻ, hãy ưu tiên tham khảo ý kiến của bác sĩ hoặc chuyên gia có chuyên môn phù hợp.
+                    </p>
+
+                    <h3 style="font-size: 17px; font-weight: 700; margin: 20px 0 10px;">6. Điều khoản sử dụng CHĂM CON 360</h3>
+                    <p class="section-text">
+                        Khi đăng ký và sử dụng ứng dụng CHĂM CON 360, người dùng xác nhận:
+                    </p>
+                    <ul class="policy-list">
+                        <li>Đã đọc, hiểu và đồng ý với Điều khoản sử dụng, Chính sách bảo mật và Thông báo miễn trừ trách nhiệm của ứng dụng.</li>
+                        <li>Cam kết cung cấp thông tin trung thực, sử dụng ứng dụng đúng mục đích và tuân thủ pháp luật Việt Nam.</li>
+                        <li>Tự chịu trách nhiệm trước pháp luật về thông tin, dữ liệu và nội dung do mình cung cấp hoặc thực hiện trên ứng dụng.</li>
+                        <li>Không sử dụng ứng dụng vào mục đích vi phạm pháp luật, xâm phạm quyền và lợi ích hợp pháp của tổ chức, cá nhân khác.</li>
+                        <li>Hiểu rằng các kết quả đánh giá, dự đoán và nội dung hướng dẫn trên ứng dụng chỉ mang tính tham khảo, không thay thế tư vấn chuyên môn hoặc chẩn đoán, điều trị y tế.</li>
+                        <li>Đồng ý rằng CHĂM CON 360 có quyền tạm ngừng hoặc chấm dứt tài khoản nếu phát hiện hành vi vi phạm Điều khoản sử dụng hoặc pháp luật.</li>
+                        <li>Người dùng có trách nhiệm thường xuyên cập nhật và tuân thủ các quy định pháp luật hiện hành khi sử dụng ứng dụng.</li>
+                    </ul>
                 </section>
             </div>
 
