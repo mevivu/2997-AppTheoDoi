@@ -67,6 +67,8 @@ class RatingService implements RatingServiceInterface
 
         if ($type === QuestionType::IQ->value) {
             $query->orderBy('age', 'asc');
+        } else {
+            $query->orderBy('created_at', 'desc')->orderBy('id', 'desc');
         }
         return $query->paginate($limit, ['*'], 'page', $page);
     }
