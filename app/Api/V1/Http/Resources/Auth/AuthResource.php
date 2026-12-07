@@ -33,6 +33,7 @@ class AuthResource extends JsonResource
             'address' => $this->address ? AESHelper::decrypt($this->address) : null,
             'gender' => $this->gender,
             'active' => $this->active,
+            'login_count' => (int) ($this->login_count ?? 0),
             'lng' => $this->longitude,
             'lat' => $this->latitude,
             'birthday' => $this->birthday,

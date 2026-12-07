@@ -33,13 +33,25 @@ trait JwtService
         return response()->json([
             'access_token' => $token,
             'refresh_token' => $refreshToken,
-            'status' => $user->status,
-            'role' => $user->roles->pluck('name'),
-            'permissions' => $user->getAllPermissions()->pluck('name'),
+            'status' => $user?->status,
+            'role' => $user ? $user->roles->pluck('name') : [],
+            'permissions' => $user ? $user->getAllPermissions()->pluck('name') : [],
             'expires_in' => $ttl * 60,
             'is_new_user' => (bool) $isNewUser,
-            'package' => new AuthPackageResource($user->userPackages->first())
+            'login_count' => $user ? (int) ($user->login_count ?? 0) : 0,
+            'package' => $user ? new AuthPackageResource($user->userPackages->first()) : null,
         ]);
+    }
+
+    /**
+     * Tăng bộ đếm số lần đăng nhập thành công cho user (an toàn nếu cột chưa migrate).
+     */
+    protected function incrementLoginCount(User $user): void
+    {
+        if (array_key_exists('login_count', $user->getAttributes())) {
+            $user->increment('login_count');
+            $user->login_count = (int) ($user->login_count ?? 1);
+        }
     }
 
 
@@ -142,6 +154,8 @@ trait JwtService
                     'device_token' => $this->login['device_token']
                 ]);
             }
+
+            $this->incrementLoginCount($user);
 
             return $this->respondWithToken($token, $refreshToken, $user);
         }
@@ -554,6 +568,8 @@ trait JwtService
                 'device_token' => $deviceToken
             ]);
         }
+
+        $this->incrementLoginCount($user);
 
         return $this->respondWithToken($token, $refreshToken, $user, $isNewUser);
     }

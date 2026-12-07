@@ -60,6 +60,8 @@ class User extends Authenticatable implements JWTSubject
         'gender',
         /** Trạng thái hoạt động */
         'active',
+        /** Số lần người dùng đã đăng nhập thành công */
+        'login_count',
         /** Ảnh đại diện */
         'avatar',
         /** Trạng thái */
@@ -151,6 +153,7 @@ class User extends Authenticatable implements JWTSubject
         'email_verified_at' => 'datetime',
         'gender' => Gender::class,
         'active' => 'boolean',
+        'login_count' => 'integer',
         'status' => UserStatus::class,
         'service_type' => UserServiceType::class,
         'affiliate_rank' => AffiliateRank::class,
