@@ -18,6 +18,7 @@ use App\Models\Assessment;
 use App\Models\Child;
 use App\Models\Rating;
 use App\Models\RatingPQ;
+use App\Services\Assessment\ChildDataFreshnessService;
 use Illuminate\Http\Request;
 use Throwable;
 
@@ -79,6 +80,7 @@ class AssessmentService implements AssessmentServiceInterface
             'child_id' => $childId,
         ]);
         $pq = $this->ratingPQService->getScorePQ($request, $childId);
+        $dataCheck = app(ChildDataFreshnessService::class)->evaluateByChildId((int) $childId);
         return [
             'assessments' => $assessment,
             'information' => [
@@ -87,7 +89,8 @@ class AssessmentService implements AssessmentServiceInterface
                 'aq' => (float) ($latestAq?->score ?? 0),
                 'gpa' => (float) ($latestGpa ?? 0),
                 'pq' => (float) ($pq ?? 0),
-            ]
+            ],
+            'data_check' => $dataCheck,
         ];
     }
 
