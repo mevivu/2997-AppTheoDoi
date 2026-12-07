@@ -55,7 +55,7 @@ return [
     ],
     'welcome_user' => [
         'title' => 'Chào mừng bạn đến với CHĂM CON 360!',
-        'message' => "Xin chào {fullname}!\n\nChúc mừng bạn đã gia nhập đại gia đình CHĂM CON 360 – người bạn đồng hành tin cậy trên hành trình nuôi dưỡng và chăm sóc bé yêu phát triển toàn diện.\n\nTại đây, bạn có thể dễ dàng theo dõi các chỉ số tăng trưởng, lịch tiêm chủng, cẩm nang sức khỏe và nhận nhiều ưu đãi hấp dẫn. Chúc bạn và bé yêu luôn có những trải nghiệm thật tuyệt vời cùng CHĂM CON 360!",
+        'message' => 'Xin chào {fullname}! Chào mừng bạn đến với đại gia đình CHĂM CON 360 – người bạn đồng hành cùng bố mẹ trên hành trình giúp con phát triển toàn diện. Cùng theo dõi chiều cao, cân nặng, đánh giá IQ, EQ, AQ, học lực và khám phá những bài học phát triển năng lực cho con. Chúc gia đình bạn có những trải nghiệm tuyệt vời cùng CHĂM CON 360!',
     ],
     'affiliate_withdraw_approved' => [
         'title' => 'Chi trả hoa hồng thành công',
