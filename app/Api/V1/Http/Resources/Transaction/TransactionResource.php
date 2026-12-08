@@ -26,9 +26,9 @@ class TransactionResource extends JsonResource
             'created_at' => format_datetime($this->created_at),
             'status' => $this->status,
             'service' => $this->service,
-            'package' => [
+            'package' => $this->package ? [
                 'name' => $this->package->name,
-            ]
+            ] : null,
         ];
     }
 }

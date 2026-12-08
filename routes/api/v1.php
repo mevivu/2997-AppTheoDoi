@@ -80,7 +80,15 @@ Route::controller(App\Api\V1\Http\Controllers\User\KycController::class)
         Route::post('/update', 'update');
     });
 
-// Affiliate Withdrawal
+// Affiliate Withdrawal & Transaction History
+Route::controller(App\Api\V1\Http\Controllers\Transaction\WithdrawController::class)
+    ->prefix('/affiliate')
+    ->as('affiliate.')
+    ->middleware('auth:api')
+    ->group(function () {
+        Route::get('/transactions', 'getTransactions');
+    });
+
 Route::controller(App\Api\V1\Http\Controllers\Transaction\WithdrawController::class)
     ->prefix('/affiliate/withdraw')
     ->as('affiliate.withdraw.')

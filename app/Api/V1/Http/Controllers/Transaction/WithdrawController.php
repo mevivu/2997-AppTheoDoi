@@ -6,6 +6,7 @@ use App\Admin\Http\Controllers\Controller;
 use App\Api\V1\Http\Requests\Transaction\WithdrawRequest;
 use App\Api\V1\Support\Response;
 use App\Api\V1\Support\UseLog;
+use App\Services\Affiliate\AffiliateTransactionHistoryService;
 use App\Services\Withdraw\WithdrawService;
 use Carbon\Carbon;
 use Exception;
@@ -132,6 +133,33 @@ class WithdrawController extends Controller
         } catch (Throwable $e) {
             $this->logError('Create withdraw request failed:', $e);
             return $this->jsonResponseError('Đã có lỗi xảy ra khi xử lý yêu cầu rút tiền. Vui lòng thử lại sau.', 500);
+        }
+    }
+
+    /**
+     * Lấy thống kê thu nhập kiếm được & lịch sử giao dịch / rút tiền hoa hồng Affiliate
+     *
+     * @authenticated
+     * @queryParam filter string nullable Bộ lọc: all | earning | withdraw. Example: all
+     * @queryParam page integer nullable Trang hiện tại. Example: 1
+     * @queryParam limit integer nullable Số bản ghi mỗi trang. Example: 15
+     */
+    public function getTransactions(
+        Request $request,
+        AffiliateTransactionHistoryService $historyService
+    ): JsonResponse {
+        try {
+            $user = $request->user();
+            $filter = (string) $request->query('filter', AffiliateTransactionHistoryService::FILTER_ALL);
+            $page = (int) $request->query('page', 1);
+            $limit = (int) $request->query('limit', 15);
+
+            $payload = $historyService->getHistoryForUser($user, $filter, $page, $limit);
+
+            return $this->jsonResponseSuccess($payload);
+        } catch (Throwable $e) {
+            $this->logError('Get affiliate transaction history failed:', $e);
+            return $this->jsonResponseError('Không thể tải lịch sử giao dịch hoa hồng. Vui lòng thử lại sau.', 500);
         }
     }
 }

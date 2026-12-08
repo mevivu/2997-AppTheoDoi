@@ -81,4 +81,8 @@ return [
         'title' => 'Yêu cầu xác minh CCCD & MST mới',
         'message' => 'Đối tác {fullname} vừa gửi hồ sơ xác minh CCCD và Mã số thuế. Vui lòng kiểm tra và phê duyệt.',
     ],
+    'monthly_pq_reminder' => [
+        'title' => 'Đầu tháng rồi bố mẹ ơi!',
+        'message' => "Đừng quên cân đo và nhập chiều cao, cân nặng của con vào app Chăm con 360 tại mục Chỉ số thể chất (PQ), để theo dõi sát sao quá trình phát triển của bé nhé.\nNgoài ra phụ huynh hãy dành thêm chút thời gian đo sức bền và sức mạnh cho con để cập nhật cùng chiều cao, cân nặng hàng tháng (xem HDSD trong app).\nCập nhật xong bố mẹ vào tiện ích dự đoán, xem thử con mình trưởng thành cao được bao nhiêu!\nMỗi lần cập nhật là thêm một bước đồng hành cùng con cao lớn, khỏe mạnh.\nTrân trọng,\nĐội ngũ Chăm con 360",
+    ],
 ];

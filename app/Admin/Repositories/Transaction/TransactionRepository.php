@@ -23,11 +23,17 @@ class TransactionRepository extends EloquentRepository implements TransactionRep
      */
     public function createWithdrawTransaction(array $data): Transaction
     {
+        $amount = (float) ($data['amount'] ?? 0);
+        $taxAmount = isset($data['tax_amount']) ? (float) $data['tax_amount'] : round($amount * 0.10);
+        $netAmount = isset($data['net_amount']) ? (float) $data['net_amount'] : max(0, $amount - $taxAmount);
+
         return $this->model->create([
             'code' => $data['code'],
             'user_id' => $data['user_id'],
             'package_id' => null,
-            'amount' => $data['amount'],
+            'amount' => $amount,
+            'tax_amount' => $taxAmount,
+            'net_amount' => $netAmount,
             'type' => TransactionType::Withdraw,
             'status' => TransactionStatus::Pending,
             'service' => TransactionEnumService::NORMAL,
