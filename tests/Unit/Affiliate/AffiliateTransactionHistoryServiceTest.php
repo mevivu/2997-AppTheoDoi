@@ -245,4 +245,149 @@ class AffiliateTransactionHistoryServiceTest extends TestCase
         $this->assertSame(900000.0, $withdrawResult['items'][0]['net_amount']);
         $this->assertSame('****6789', $withdrawResult['items'][0]['bank_account_masked']);
     }
+
+    public function test_date_range_filters_both_summary_and_items(): void
+    {
+        $partner = $this->makeUser([
+            'fullname' => 'Đối Tác Theo Kỳ',
+            'wallet_balance' => 1500000,
+        ]);
+
+        // Tháng 11/2026: thu 500.000đ, rút đã chi trả 200.000đ
+        $novEarn = AffiliateHistory::create([
+            'user_id' => $partner->id,
+            'amount' => 500000,
+            'balance_after' => 500000,
+            'type' => 'package_commission',
+            'description' => 'Hoa hồng tháng 11',
+        ]);
+        DB::table('affiliate_histories')
+            ->where('id', $novEarn->id)
+            ->update(['created_at' => '2026-11-15 09:00:00', 'updated_at' => '2026-11-15 09:00:00']);
+
+        $novWithdrawHistory = AffiliateHistory::create([
+            'user_id' => $partner->id,
+            'amount' => -200000,
+            'balance_after' => 300000,
+            'type' => 'withdraw_request',
+            'description' => 'Rút tháng 11 [WD20261120NOV1]',
+        ]);
+        DB::table('affiliate_histories')
+            ->where('id', $novWithdrawHistory->id)
+            ->update(['created_at' => '2026-11-20 14:00:00', 'updated_at' => '2026-11-20 14:00:00']);
+
+        $novWithdrawTx = Transaction::create([
+            'code' => 'WD20261120NOV1',
+            'user_id' => $partner->id,
+            'amount' => 200000,
+            'tax_amount' => 0,
+            'net_amount' => 200000,
+            'type' => TransactionType::Withdraw,
+            'status' => TransactionStatus::Confirmed,
+            'service' => TransactionEnumService::NORMAL,
+            'bank_name' => 'BIDV',
+            'bank_account_number' => '111122223333',
+            'bank_account_name' => 'DOI TAC THEO KY',
+        ]);
+        DB::table('transactions')
+            ->where('id', $novWithdrawTx->id)
+            ->update(['created_at' => '2026-11-20 14:00:00', 'updated_at' => '2026-11-20 14:00:00']);
+
+        // Tháng 12/2026: thu 1.800.000đ, rút đã chi trả 600.000đ, rút chờ chi trả 400.000đ
+        $decEarn = AffiliateHistory::create([
+            'user_id' => $partner->id,
+            'amount' => 1800000,
+            'balance_after' => 2100000,
+            'type' => 'package_commission',
+            'description' => 'Hoa hồng tháng 12',
+        ]);
+        DB::table('affiliate_histories')
+            ->where('id', $decEarn->id)
+            ->update(['created_at' => '2026-12-03 10:00:00', 'updated_at' => '2026-12-03 10:00:00']);
+
+        $decConfirmedHistory = AffiliateHistory::create([
+            'user_id' => $partner->id,
+            'amount' => -600000,
+            'balance_after' => 1500000,
+            'type' => 'withdraw_request',
+            'description' => 'Rút tháng 12 [WD20261205DEC1]',
+        ]);
+        DB::table('affiliate_histories')
+            ->where('id', $decConfirmedHistory->id)
+            ->update(['created_at' => '2026-12-05 11:30:00', 'updated_at' => '2026-12-05 11:30:00']);
+
+        $decConfirmedTx = Transaction::create([
+            'code' => 'WD20261205DEC1',
+            'user_id' => $partner->id,
+            'amount' => 600000,
+            'tax_amount' => 0,
+            'net_amount' => 600000,
+            'type' => TransactionType::Withdraw,
+            'status' => TransactionStatus::Confirmed,
+            'service' => TransactionEnumService::NORMAL,
+            'bank_name' => 'Vietcombank',
+            'bank_account_number' => '444455556666',
+            'bank_account_name' => 'DOI TAC THEO KY',
+        ]);
+        DB::table('transactions')
+            ->where('id', $decConfirmedTx->id)
+            ->update(['created_at' => '2026-12-05 11:30:00', 'updated_at' => '2026-12-05 11:30:00']);
+
+        $decPendingHistory = AffiliateHistory::create([
+            'user_id' => $partner->id,
+            'amount' => -400000,
+            'balance_after' => 1100000,
+            'type' => 'withdraw_request',
+            'description' => 'Rút chờ tháng 12 [WD20261208DEC2]',
+        ]);
+        DB::table('affiliate_histories')
+            ->where('id', $decPendingHistory->id)
+            ->update(['created_at' => '2026-12-08 16:00:00', 'updated_at' => '2026-12-08 16:00:00']);
+
+        $decPendingTx = Transaction::create([
+            'code' => 'WD20261208DEC2',
+            'user_id' => $partner->id,
+            'amount' => 400000,
+            'tax_amount' => 0,
+            'net_amount' => 400000,
+            'type' => TransactionType::Withdraw,
+            'status' => TransactionStatus::Pending,
+            'service' => TransactionEnumService::NORMAL,
+            'bank_name' => 'Vietcombank',
+            'bank_account_number' => '444455556666',
+            'bank_account_name' => 'DOI TAC THEO KY',
+        ]);
+        DB::table('transactions')
+            ->where('id', $decPendingTx->id)
+            ->update(['created_at' => '2026-12-08 16:00:00', 'updated_at' => '2026-12-08 16:00:00']);
+
+        // 1) Lọc chỉ trong tháng 12/2026
+        $decAll = $this->service->getHistoryForUser($partner, 'all', 1, 15, '2026-12-01', '2026-12-31');
+        $this->assertSame('2026-12-01', $decAll['date_range']['from_date']);
+        $this->assertSame('2026-12-31', $decAll['date_range']['to_date']);
+        $this->assertSame(1800000.0, $decAll['summary']['total_earned']);
+        $this->assertSame(600000.0, $decAll['summary']['total_withdrawn']);
+        $this->assertSame(400000.0, $decAll['summary']['pending_withdraw']);
+        $this->assertCount(3, $decAll['items']);
+
+        // 2) Lọc filter=withdraw trong tháng 12/2026 -> chỉ 2 lệnh rút tháng 12
+        $decWithdraw = $this->service->getHistoryForUser($partner, 'withdraw', 1, 15, '2026-12-01', '2026-12-31');
+        $this->assertCount(2, $decWithdraw['items']);
+
+        // 3) Lọc truyền ngược ngày (from > to) định dạng d/m/Y -> tự hoán đổi an toàn
+        $novSwapped = $this->service->getHistoryForUser($partner, 'all', 1, 15, '30/11/2026', '01/11/2026');
+        $this->assertSame('2026-11-01', $novSwapped['date_range']['from_date']);
+        $this->assertSame('2026-11-30', $novSwapped['date_range']['to_date']);
+        $this->assertSame(500000.0, $novSwapped['summary']['total_earned']);
+        $this->assertSame(200000.0, $novSwapped['summary']['total_withdrawn']);
+        $this->assertSame(0.0, $novSwapped['summary']['pending_withdraw']);
+        $this->assertCount(2, $novSwapped['items']);
+
+        // 4) Khoảng ngày không có dữ liệu -> summary về 0 và items rỗng
+        $emptyRange = $this->service->getHistoryForUser($partner, 'all', 1, 15, '2025-01-01', '2025-01-31');
+        $this->assertSame(0.0, $emptyRange['summary']['total_earned']);
+        $this->assertSame(0.0, $emptyRange['summary']['total_withdrawn']);
+        $this->assertSame(0.0, $emptyRange['summary']['pending_withdraw']);
+        $this->assertCount(0, $emptyRange['items']);
+    }
 }

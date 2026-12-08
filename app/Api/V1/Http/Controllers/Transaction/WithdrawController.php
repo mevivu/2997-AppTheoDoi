@@ -153,8 +153,17 @@ class WithdrawController extends Controller
             $filter = (string) $request->query('filter', AffiliateTransactionHistoryService::FILTER_ALL);
             $page = (int) $request->query('page', 1);
             $limit = (int) $request->query('limit', 15);
+            $fromDate = $request->query('from_date');
+            $toDate = $request->query('to_date');
 
-            $payload = $historyService->getHistoryForUser($user, $filter, $page, $limit);
+            $payload = $historyService->getHistoryForUser(
+                $user,
+                $filter,
+                $page,
+                $limit,
+                is_string($fromDate) ? $fromDate : null,
+                is_string($toDate) ? $toDate : null
+            );
 
             return $this->jsonResponseSuccess($payload);
         } catch (Throwable $e) {

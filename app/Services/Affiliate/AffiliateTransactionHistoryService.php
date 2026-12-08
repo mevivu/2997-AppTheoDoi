@@ -28,24 +28,29 @@ class AffiliateTransactionHistoryService
 
     /**
      * Lấy thống kê tổng hợp + danh sách giao dịch phân trang cho đối tác đang đăng nhập.
+     * Hỗ trợ lọc theo khoảng thời gian (`from_date`, `to_date` định dạng `Y-m-d` hoặc `d/m/Y`)
+     * áp dụng đồng nhất cho cả cụm tổng hợp (`summary`) lẫn danh sách giao dịch (`items`).
      */
     public function getHistoryForUser(
         User $user,
         string $filter = self::FILTER_ALL,
         int $page = 1,
-        int $limit = 15
+        int $limit = 15,
+        ?string $fromDate = null,
+        ?string $toDate = null
     ): array {
         $normalizedFilter = $this->normalizeFilter($filter);
         $safePage = max(1, $page);
         $safeLimit = max(1, min(50, $limit));
+        [$startAt, $endAt] = $this->resolveDateRange($fromDate, $toDate);
 
-        $summary = $this->buildSummary($user);
+        $summary = $this->buildSummary($user, $startAt, $endAt);
 
         if ($normalizedFilter === self::FILTER_EARNING) {
-            $paginator = $this->queryEarningPaginator($user->id, $safePage, $safeLimit);
+            $paginator = $this->queryEarningPaginator($user->id, $safePage, $safeLimit, $startAt, $endAt);
             $items = $this->transformHistoryRows($paginator->getCollection());
         } elseif ($normalizedFilter === self::FILTER_WITHDRAW) {
-            $paginator = $this->queryWithdrawPaginator($user->id, $safePage, $safeLimit);
+            $paginator = $this->queryWithdrawPaginator($user->id, $safePage, $safeLimit, $startAt, $endAt);
             $items = $this->transformWithdrawTransactionRows($user->id, $paginator->getCollection());
         } else {
             $hasHistoryRows = AffiliateHistory::where('user_id', $user->id)
@@ -53,21 +58,82 @@ class AffiliateTransactionHistoryService
                 ->exists();
 
             if ($hasHistoryRows) {
-                $paginator = $this->queryAllHistoryPaginator($user->id, $safePage, $safeLimit);
+                $paginator = $this->queryAllHistoryPaginator($user->id, $safePage, $safeLimit, $startAt, $endAt);
                 $items = $this->transformHistoryRows($paginator->getCollection());
             } else {
                 // Fallback an toàn cho tài khoản cũ chỉ có bản ghi bên bảng transactions
-                $paginator = $this->queryWithdrawPaginator($user->id, $safePage, $safeLimit);
+                $paginator = $this->queryWithdrawPaginator($user->id, $safePage, $safeLimit, $startAt, $endAt);
                 $items = $this->transformWithdrawTransactionRows($user->id, $paginator->getCollection());
             }
         }
 
         return [
             'filter' => $normalizedFilter,
+            'date_range' => [
+                'from_date' => $startAt?->toDateString(),
+                'to_date' => $endAt?->toDateString(),
+            ],
             'summary' => $summary,
             'items' => $items,
             'pagination' => $this->buildPaginationMeta($paginator),
         ];
+    }
+
+    /**
+     * Chuẩn hóa cặp ngày lọc (từ 00:00:00 ngày bắt đầu đến 23:59:59 ngày kết thúc).
+     *
+     * @return array{0: ?Carbon, 1: ?Carbon}
+     */
+    public function resolveDateRange(?string $fromDate, ?string $toDate): array
+    {
+        $start = $this->parseDateBoundary($fromDate, true);
+        $end = $this->parseDateBoundary($toDate, false);
+
+        if ($start !== null && $end !== null && $start->gt($end)) {
+            $tmpStart = $end->copy()->startOfDay();
+            $tmpEnd = $start->copy()->endOfDay();
+            $start = $tmpStart;
+            $end = $tmpEnd;
+        }
+
+        return [$start, $end];
+    }
+
+    protected function parseDateBoundary(?string $raw, bool $startOfDay): ?Carbon
+    {
+        $clean = trim((string) $raw);
+        if ($clean === '') {
+            return null;
+        }
+
+        foreach (['Y-m-d', 'd/m/Y', 'd-m-Y'] as $fmt) {
+            try {
+                $parsed = Carbon::createFromFormat($fmt, $clean);
+                if ($parsed !== false) {
+                    return $startOfDay ? $parsed->startOfDay() : $parsed->endOfDay();
+                }
+            } catch (\Throwable $e) {
+                // Thử định dạng tiếp theo
+            }
+        }
+
+        try {
+            $parsed = Carbon::parse($clean);
+            return $startOfDay ? $parsed->startOfDay() : $parsed->endOfDay();
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    protected function applyDateRangeFilter($query, ?Carbon $startAt, ?Carbon $endAt, string $column = 'created_at'): void
+    {
+        if ($startAt !== null && $endAt !== null) {
+            $query->whereBetween($column, [$startAt->toDateTimeString(), $endAt->toDateTimeString()]);
+        } elseif ($startAt !== null) {
+            $query->where($column, '>=', $startAt->toDateTimeString());
+        } elseif ($endAt !== null) {
+            $query->where($column, '<=', $endAt->toDateTimeString());
+        }
     }
 
     public function normalizeFilter(?string $filter): string
@@ -79,27 +145,30 @@ class AffiliateTransactionHistoryService
     }
 
     /**
-     * Tổng hợp các chỉ số KPI tài chính trung thực 100% từ CSDL.
+     * Tổng hợp các chỉ số KPI tài chính trung thực 100% từ CSDL (theo khoảng thời gian nếu có chọn).
      */
-    public function buildSummary(User $user): array
+    public function buildSummary(User $user, ?Carbon $startAt = null, ?Carbon $endAt = null): array
     {
         $walletBalance = (float) ($user->wallet_balance ?? 0);
 
         // Tổng tiền thực kiếm được: chỉ cộng các khoản thu dương thực sự, KHÔNG cộng trùng khoản hoàn tiền rút (withdraw_refund)
-        $totalEarned = (float) AffiliateHistory::where('user_id', $user->id)
+        $earnedQuery = AffiliateHistory::where('user_id', $user->id)
             ->where('amount', '>', 0)
-            ->where('type', '!=', 'withdraw_refund')
-            ->sum('amount');
+            ->where('type', '!=', 'withdraw_refund');
+        $this->applyDateRangeFilter($earnedQuery, $startAt, $endAt);
+        $totalEarned = (float) $earnedQuery->sum('amount');
 
-        $totalWithdrawn = (float) Transaction::where('user_id', $user->id)
+        $withdrawnQuery = Transaction::where('user_id', $user->id)
             ->where('type', TransactionType::Withdraw->value)
-            ->where('status', TransactionStatus::Confirmed->value)
-            ->sum('amount');
+            ->where('status', TransactionStatus::Confirmed->value);
+        $this->applyDateRangeFilter($withdrawnQuery, $startAt, $endAt);
+        $totalWithdrawn = (float) $withdrawnQuery->sum('amount');
 
-        $pendingWithdraw = (float) Transaction::where('user_id', $user->id)
+        $pendingQuery = Transaction::where('user_id', $user->id)
             ->where('type', TransactionType::Withdraw->value)
-            ->where('status', TransactionStatus::Pending->value)
-            ->sum('amount');
+            ->where('status', TransactionStatus::Pending->value);
+        $this->applyDateRangeFilter($pendingQuery, $startAt, $endAt);
+        $pendingWithdraw = (float) $pendingQuery->sum('amount');
 
         $pendingReferralsCount = 0;
         if (Schema::hasColumn('users', 'pending_referral_reward')) {
@@ -121,31 +190,55 @@ class AffiliateTransactionHistoryService
         ];
     }
 
-    protected function queryAllHistoryPaginator(int $userId, int $page, int $limit): LengthAwarePaginator
-    {
-        return AffiliateHistory::with('sourceUser:id,fullname')
+    protected function queryAllHistoryPaginator(
+        int $userId,
+        int $page,
+        int $limit,
+        ?Carbon $startAt = null,
+        ?Carbon $endAt = null
+    ): LengthAwarePaginator {
+        $query = AffiliateHistory::with('sourceUser:id,fullname')
             ->where('user_id', $userId)
-            ->where('amount', '!=', 0)
+            ->where('amount', '!=', 0);
+        $this->applyDateRangeFilter($query, $startAt, $endAt);
+
+        return $query
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($limit, ['*'], 'page', $page);
     }
 
-    protected function queryEarningPaginator(int $userId, int $page, int $limit): LengthAwarePaginator
-    {
-        return AffiliateHistory::with('sourceUser:id,fullname')
+    protected function queryEarningPaginator(
+        int $userId,
+        int $page,
+        int $limit,
+        ?Carbon $startAt = null,
+        ?Carbon $endAt = null
+    ): LengthAwarePaginator {
+        $query = AffiliateHistory::with('sourceUser:id,fullname')
             ->where('user_id', $userId)
             ->where('amount', '>', 0)
-            ->where('type', '!=', 'withdraw_refund')
+            ->where('type', '!=', 'withdraw_refund');
+        $this->applyDateRangeFilter($query, $startAt, $endAt);
+
+        return $query
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($limit, ['*'], 'page', $page);
     }
 
-    protected function queryWithdrawPaginator(int $userId, int $page, int $limit): LengthAwarePaginator
-    {
-        return Transaction::where('user_id', $userId)
-            ->where('type', TransactionType::Withdraw->value)
+    protected function queryWithdrawPaginator(
+        int $userId,
+        int $page,
+        int $limit,
+        ?Carbon $startAt = null,
+        ?Carbon $endAt = null
+    ): LengthAwarePaginator {
+        $query = Transaction::where('user_id', $userId)
+            ->where('type', TransactionType::Withdraw->value);
+        $this->applyDateRangeFilter($query, $startAt, $endAt);
+
+        return $query
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($limit, ['*'], 'page', $page);
