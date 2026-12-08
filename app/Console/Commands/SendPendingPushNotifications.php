@@ -6,7 +6,9 @@ use App\Models\Notification;
 use App\Models\User;
 use App\Repositories\Setting\SettingRepositoryInterface;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 use Kreait\Firebase\Factory;
 use Kreait\Firebase\Messaging\AndroidConfig;
@@ -77,12 +79,36 @@ class SendPendingPushNotifications extends Command
         // Lấy danh sách user_id duy nhất
         $userIds = $pendingNotifications->pluck('user_id')->unique()->values();
 
-        // Lấy users có device_token
-        $usersWithToken = User::whereIn('id', $userIds)
-            ->whereNotNull('device_token')
-            ->pluck('device_token', 'id'); // [user_id => device_token]
+        // Gom device_token từ cả bảng users lẫn bảng user_devices (hỗ trợ gói VIP đăng nhập đa thiết bị)
+        $tokensByUser = [];
 
-        if ($usersWithToken->isEmpty()) {
+        $primaryUserTokens = User::whereIn('id', $userIds)
+            ->whereNotNull('device_token')
+            ->get(['id', 'device_token']);
+
+        foreach ($primaryUserTokens as $u) {
+            $tok = trim((string) $u->device_token);
+            if ($tok !== '') {
+                $tokensByUser[$u->id][] = $tok;
+            }
+        }
+
+        if (Schema::hasTable('user_devices')) {
+            $multiDeviceRows = DB::table('user_devices')
+                ->whereIn('user_id', $userIds)
+                ->where('is_active', true)
+                ->whereNotNull('device_token')
+                ->get(['user_id', 'device_token']);
+
+            foreach ($multiDeviceRows as $row) {
+                $tok = trim((string) $row->device_token);
+                if ($tok !== '') {
+                    $tokensByUser[$row->user_id][] = $tok;
+                }
+            }
+        }
+
+        if (empty($tokensByUser)) {
             $this->warn('Không có user nào có device_token. Đã đánh dấu tất cả is_pushed = true.');
             return self::SUCCESS;
         }
@@ -101,18 +127,20 @@ class SendPendingPushNotifications extends Command
             $title = $firstNotification->title;
             $message = $firstNotification->message;
 
-            // Lấy tokens của users trong nhóm này
+            // Lấy toàn bộ tokens của users trong nhóm này
             $tokens = [];
 
             foreach ($group as $notification) {
-                if (isset($usersWithToken[$notification->user_id])) {
-                    $tokens[] = $usersWithToken[$notification->user_id];
+                if (!empty($tokensByUser[$notification->user_id])) {
+                    foreach ($tokensByUser[$notification->user_id] as $tok) {
+                        $tokens[] = $tok;
+                    }
                 }
             }
 
             // Gửi FCM batch
             if (!empty($tokens)) {
-                $tokens = array_unique($tokens);
+                $tokens = array_values(array_unique($tokens));
                 $result = $this->sendMulticastBatch($tokens, $title, $message);
                 $totalSent += $result['success'];
                 $totalFailed += $result['failed'];
@@ -191,6 +219,11 @@ class SendPendingPushNotifications extends Command
                     if (!empty($invalidTokens)) {
                         $count = User::whereIn('device_token', $invalidTokens)
                             ->update(['device_token' => null]);
+                        if (Schema::hasTable('user_devices')) {
+                            $count += DB::table('user_devices')
+                                ->whereIn('device_token', $invalidTokens)
+                                ->update(['device_token' => null]);
+                        }
                         Log::channel('notification-push')->warning("Đã xóa {$count} token hết hạn");
                         $this->warn("Đã xóa {$count} token hết hạn/không hợp lệ");
                     }
