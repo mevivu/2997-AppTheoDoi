@@ -214,6 +214,7 @@ class ChildDataFreshnessServiceTest extends TestCase
         $this->assertSame('up_to_date', $result['items']['IQ']['status']);
         $this->assertSame('overdue', $result['items']['EQ']['status']);
         $this->assertSame('missing', $result['items']['AQ']['status']);
+        $this->assertSame('Chu kỳ 12 tháng', $result['items']['AQ']['warning_text']);
         $this->assertSame(['PQ', 'EQ', 'AQ'], $result['warning_types']);
 
         // Thêm 2 tháng nữa -> Học bạ tròn 9 tháng (> 8 tháng) -> chuyển sang overdue

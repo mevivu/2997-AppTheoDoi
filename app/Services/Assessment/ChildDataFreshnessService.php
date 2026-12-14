@@ -179,7 +179,7 @@ class ChildDataFreshnessService
         $status = $hasEverAny ? self::STATUS_OVERDUE : self::STATUS_MISSING;
         $subListText = implode(', ', $problemSubs);
         $warningText = !$hasEverAny
-            ? "Chưa có dữ liệu Thể chất ({$subListText}). Chu kỳ kiểm tra: mỗi tháng."
+            ? "{$subListText} · Chu kỳ 1 tháng"
             : (!empty($missingSubs) && empty($overdueSubs)
                 ? "Còn thiếu chỉ số Thể chất: {$subListText} (chu kỳ 1 tháng)."
                 : "Quá 1 tháng chưa cập nhật chỉ số Thể chất ({$subListText}).");
@@ -394,7 +394,7 @@ class ChildDataFreshnessService
                 cycleLabel: $cycleLabel,
                 lastUpdatedAt: null,
                 missingSubItems: [],
-                warningText: "Chưa có dữ liệu đánh giá {$fullLabel} (chu kỳ {$cycleLabel}).",
+                warningText: "Chu kỳ {$cycleLabel}",
             );
         }
 
