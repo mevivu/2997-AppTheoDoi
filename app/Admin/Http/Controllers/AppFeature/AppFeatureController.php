@@ -19,12 +19,24 @@ class AppFeatureController extends Controller
             ->orderBy('id')
             ->get();
 
+        $grouped = $features->groupBy('group');
+        $adFeatures = $grouped->get(AppFeature::GROUP_ADS, collect())
+            ->sortBy(fn (AppFeature $f) => [$f->isAdMaster() ? 0 : 1, $f->sort_order, $f->id])
+            ->values();
+        $adMaster = $adFeatures->first(fn (AppFeature $f) => $f->isAdMaster());
+
+        $regularGroups = collect(AppFeature::GROUPS)
+            ->except(AppFeature::GROUP_ADS)
+            ->all();
+
         // Icon/màu lấy từ catalog thống kê (nếu có) để đồng bộ giao diện admin
         $catalog = \App\Admin\Services\FeatureStatisticsService::getFeatureCatalog();
 
         return view('admin.settings.app-features', [
-            'groups' => AppFeature::GROUPS,
-            'features' => $features->groupBy('group'),
+            'groups' => $regularGroups,
+            'features' => $grouped,
+            'adFeatures' => $adFeatures,
+            'adMaster' => $adMaster,
             'catalog' => $catalog,
             'total' => $features->count(),
         ]);
@@ -46,6 +58,10 @@ class AppFeatureController extends Controller
         ]);
 
         $feature->fill($data);
+        if ($feature->isAdFeature()) {
+            $feature->disabled_mode = AppFeature::MODE_HIDE;
+            $feature->disabled_message = null;
+        }
         $old = $feature->getOriginal();
         $dirty = $feature->getDirty();
 
@@ -107,11 +123,16 @@ class AppFeatureController extends Controller
             if (array_key_exists('enabled_dev', $item)) {
                 $feature->enabled_dev = !empty($item['enabled_dev']);
             }
-            if (isset($item['disabled_mode'])) {
-                $feature->disabled_mode = $item['disabled_mode'];
-            }
-            if (array_key_exists('disabled_message', $item)) {
-                $feature->disabled_message = $item['disabled_message'];
+            if ($feature->isAdFeature()) {
+                $feature->disabled_mode = AppFeature::MODE_HIDE;
+                $feature->disabled_message = null;
+            } else {
+                if (isset($item['disabled_mode'])) {
+                    $feature->disabled_mode = $item['disabled_mode'];
+                }
+                if (array_key_exists('disabled_message', $item)) {
+                    $feature->disabled_message = $item['disabled_message'];
+                }
             }
 
             if ($feature->isDirty()) {

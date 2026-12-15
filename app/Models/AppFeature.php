@@ -19,12 +19,48 @@ class AppFeature extends Model
     public const PLATFORM_IOS = 'ios';
     public const PLATFORM_DEV = 'dev';
 
+    public const GROUP_ADS = 'ads';
+    public const CODE_ADMOB_MASTER = 'admob_banner';
+    public const AD_PLACEMENT_CODES = [
+        'admob_banner_home',
+        'admob_banner_tool',
+        'admob_banner_detail',
+    ];
+
     public const GROUPS = [
+        self::GROUP_ADS => 'Quảng cáo (AdMob)',
         'home' => 'Trang chủ',
         'account' => 'Tài khoản',
         'education' => 'Giáo dục',
         'evaluation' => 'Đánh giá toàn diện',
         'utility' => 'Tiện ích',
+    ];
+
+    public const AD_META = [
+        'admob_banner' => [
+            'icon' => 'ti ti-ad-2',
+            'color' => '#1F7A80',
+            'scope' => 'Toàn bộ ứng dụng (ưu tiên cao nhất)',
+            'description' => 'Tắt công tắc tổng sẽ ẩn toàn bộ quảng cáo trên nền tảng tương ứng (tương thích cả bản app cũ và mới). Tài khoản VIP luôn không có quảng cáo.',
+        ],
+        'admob_banner_home' => [
+            'icon' => 'ti ti-home',
+            'color' => '#0ea5e9',
+            'scope' => 'Trang chủ (Tab Chăm con)',
+            'description' => 'Thẻ banner Clay 3D hiển thị ngay dưới thẻ Video giới thiệu trên Trang chủ.',
+        ],
+        'admob_banner_tool' => [
+            'icon' => 'ti ti-tools',
+            'color' => '#f59e0b',
+            'scope' => 'Tab Công cụ',
+            'description' => 'Thẻ banner Clay 3D hiển thị trong màn hình Công cụ chăm con.',
+        ],
+        'admob_banner_detail' => [
+            'icon' => 'ti ti-layout-bottombar',
+            'color' => '#8b5cf6',
+            'scope' => '6 nhóm trang full nội dung',
+            'description' => 'Thanh banner mảnh 50–60dp ghim sát đáy (tự ẩn khi mở bàn phím): Bài viết/Kiến thức, Biểu đồ chiều cao, Phòng khám, Nhật ký & Hồ sơ y tế, Tiêm chủng.',
+        ],
     ];
 
     protected $table = 'app_features';
@@ -56,6 +92,28 @@ class AppFeature extends Model
         return Cache::rememberForever(self::CACHE_KEY, function () {
             return static::query()->orderBy('sort_order')->orderBy('id')->get();
         });
+    }
+
+    public function isAdFeature(): bool
+    {
+        return $this->group === self::GROUP_ADS
+            || $this->code === self::CODE_ADMOB_MASTER
+            || in_array($this->code, self::AD_PLACEMENT_CODES, true);
+    }
+
+    public function isAdMaster(): bool
+    {
+        return $this->code === self::CODE_ADMOB_MASTER;
+    }
+
+    public function adMeta(): array
+    {
+        return self::AD_META[$this->code] ?? [
+            'icon' => 'ti ti-ad-2',
+            'color' => '#1F7A80',
+            'scope' => 'Quảng cáo AdMob',
+            'description' => '',
+        ];
     }
 
     public function isEnabledFor(string $platform): bool

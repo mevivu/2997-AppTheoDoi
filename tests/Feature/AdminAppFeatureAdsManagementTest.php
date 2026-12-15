@@ -1,0 +1,159 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Admin;
+use App\Models\AppFeature;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Spatie\Permission\Models\Permission;
+use Tests\TestCase;
+
+class AdminAppFeatureAdsManagementTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    private Admin $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->admin = Admin::create([
+            'username' => 'ads_admin_' . uniqid(),
+            'fullname' => 'Ads CMS Admin',
+            'email' => 'ads_admin_' . uniqid() . '@example.com',
+            'phone' => '098' . rand(1000000, 9999999),
+            'password' => bcrypt('password123'),
+        ]);
+
+        $perm = Permission::firstOrCreate([
+            'name' => 'manageAppFeature',
+            'guard_name' => 'admin',
+        ]);
+        $this->admin->givePermissionTo($perm);
+
+        $this->seedAdFeatures();
+    }
+
+    private function seedAdFeatures(): void
+    {
+        $items = [
+            ['code' => 'admob_banner', 'name' => 'Quảng cáo AdMob (Công tắc tổng)', 'sort_order' => 1],
+            ['code' => 'admob_banner_home', 'name' => 'Banner Trang chủ (Tab Chăm con)', 'sort_order' => 2],
+            ['code' => 'admob_banner_tool', 'name' => 'Banner Tab Công cụ', 'sort_order' => 3],
+            ['code' => 'admob_banner_detail', 'name' => 'Thanh banner đáy trang nội dung', 'sort_order' => 4],
+        ];
+
+        foreach ($items as $item) {
+            AppFeature::updateOrCreate(
+                ['code' => $item['code']],
+                [
+                    'name' => $item['name'],
+                    'group' => AppFeature::GROUP_ADS,
+                    'enabled_android' => true,
+                    'enabled_ios' => true,
+                    'enabled_dev' => true,
+                    'disabled_mode' => AppFeature::MODE_HIDE,
+                    'disabled_message' => null,
+                    'sort_order' => $item['sort_order'],
+                ]
+            );
+        }
+
+        AppFeature::flushCache();
+    }
+
+    public function test_admin_app_features_page_renders_dedicated_ads_management_section(): void
+    {
+        $response = $this->actingAs($this->admin, 'admin')
+            ->get(route('admin.app-feature.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Quản lý Quảng cáo (AdMob)');
+        $response->assertSee('admob_banner');
+        $response->assertSee('admob_banner_home');
+        $response->assertSee('admob_banner_tool');
+        $response->assertSee('admob_banner_detail');
+        $response->assertSee('Công tắc tổng');
+    }
+
+    public function test_admin_without_permission_cannot_access_ads_management(): void
+    {
+        $unauthorized = Admin::create([
+            'username' => 'no_perm_' . uniqid(),
+            'fullname' => 'No Perm Admin',
+            'email' => 'no_perm_' . uniqid() . '@example.com',
+            'phone' => '097' . rand(1000000, 9999999),
+            'password' => bcrypt('password123'),
+        ]);
+
+        $this->actingAs($unauthorized, 'admin')
+            ->get(route('admin.app-feature.index'))
+            ->assertStatus(403);
+    }
+
+    public function test_updating_ad_feature_always_enforces_hide_mode_and_updates_public_api(): void
+    {
+        $homeFeature = AppFeature::where('code', 'admob_banner_home')->firstOrFail();
+
+        // Tắt riêng Banner Trang chủ trên Android, cố tình gửi disabled_mode=maintenance để test server ép về hide
+        $updateRes = $this->actingAs($this->admin, 'admin')
+            ->putJson(route('admin.app-feature.update', $homeFeature->id), [
+                'enabled_android' => false,
+                'disabled_mode' => AppFeature::MODE_MAINTENANCE,
+                'disabled_message' => 'Should be cleared',
+            ]);
+
+        $updateRes->assertStatus(200)
+            ->assertJsonPath('data.enabled_android', false)
+            ->assertJsonPath('data.disabled_mode', AppFeature::MODE_HIDE)
+            ->assertJsonPath('data.disabled_message', null);
+
+        // API Android: chỉ admob_banner_home bị tắt
+        $headers = ['X-TOKEN-ACCESS' => config('custom_api.X-TOKEN-ACCESS')];
+        $androidApi = $this->withHeaders($headers)->getJson('/api/v1/app-features?platform=android');
+        $androidApi->assertStatus(200);
+        $androidCodes = collect($androidApi->json('data.features'))->pluck('code')->all();
+        $this->assertContains('admob_banner_home', $androidCodes);
+        $this->assertNotContains('admob_banner', $androidCodes);
+        $this->assertNotContains('admob_banner_tool', $androidCodes);
+        $this->assertNotContains('admob_banner_detail', $androidCodes);
+
+        // API iOS: chưa tắt -> không có mã quảng cáo nào trong danh sách tắt
+        $iosApi = $this->withHeaders($headers)->getJson('/api/v1/app-features?platform=ios');
+        $iosApi->assertStatus(200);
+        $iosCodes = collect($iosApi->json('data.features'))->pluck('code')->all();
+        $this->assertNotContains('admob_banner_home', $iosCodes);
+    }
+
+    public function test_disabling_master_ad_switch_disables_all_ad_placements_in_public_api(): void
+    {
+        $master = AppFeature::where('code', AppFeature::CODE_ADMOB_MASTER)->firstOrFail();
+
+        $this->actingAs($this->admin, 'admin')
+            ->putJson(route('admin.app-feature.update', $master->id), [
+                'enabled_ios' => false,
+            ])
+            ->assertStatus(200)
+            ->assertJsonPath('data.enabled_ios', false);
+
+        // API iOS phải báo tắt toàn bộ công tắc tổng + 3 vị trí con với mode=hide
+        $headers = ['X-TOKEN-ACCESS' => config('custom_api.X-TOKEN-ACCESS')];
+        $iosApi = $this->withHeaders($headers)->getJson('/api/v1/app-features?platform=ios');
+        $iosApi->assertStatus(200);
+        $featuresByCode = collect($iosApi->json('data.features'))->keyBy('code');
+
+        foreach (['admob_banner', 'admob_banner_home', 'admob_banner_tool', 'admob_banner_detail'] as $code) {
+            $this->assertTrue($featuresByCode->has($code), "Expected {$code} to be disabled when master is off");
+            $this->assertSame(AppFeature::MODE_HIDE, $featuresByCode[$code]['mode']);
+            $this->assertNull($featuresByCode[$code]['message']);
+        }
+
+        // Android vẫn bật bình thường
+        $androidApi = $this->withHeaders($headers)->getJson('/api/v1/app-features?platform=android');
+        $androidApi->assertStatus(200);
+        $androidCodes = collect($androidApi->json('data.features'))->pluck('code')->all();
+        $this->assertNotContains('admob_banner', $androidCodes);
+        $this->assertNotContains('admob_banner_home', $androidCodes);
+    }
+}

@@ -45,14 +45,22 @@ class AppFeatureController extends Controller
                 $request->query('env', $request->header('X-App-Env'))
             );
             $all = AppFeature::allCached();
+            $adMaster = $all->firstWhere('code', AppFeature::CODE_ADMOB_MASTER);
+            $isAdMasterDisabled = $adMaster !== null && !$adMaster->isEnabledFor($platform);
 
             $features = $all
-                ->reject(fn (AppFeature $f) => $f->isEnabledFor($platform))
+                ->reject(function (AppFeature $f) use ($platform, $isAdMasterDisabled) {
+                    if ($isAdMasterDisabled && $f->isAdFeature()) {
+                        return false;
+                    }
+
+                    return $f->isEnabledFor($platform);
+                })
                 ->map(fn (AppFeature $f) => [
                     'code' => $f->code,
                     'enabled' => false,
-                    'mode' => $f->disabled_mode,
-                    'message' => $f->disabled_message,
+                    'mode' => $f->isAdFeature() ? AppFeature::MODE_HIDE : $f->disabled_mode,
+                    'message' => $f->isAdFeature() ? null : $f->disabled_message,
                 ])
                 ->values();
 

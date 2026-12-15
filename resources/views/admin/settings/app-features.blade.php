@@ -19,6 +19,155 @@
             padding: .9rem 1.25rem;
         }
 
+        /* Phân khu quản lý Quảng cáo AdMob chuyên biệt */
+        .af-ads-card {
+            border: 1px solid #b5dfe1;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px -4px rgba(31, 122, 128, .12), 0 1px 3px rgba(15, 23, 42, .04);
+            overflow: hidden;
+        }
+
+        .af-ads-header {
+            background: linear-gradient(135deg, #eef8f8 0%, #f8fcfc 58%, #ffffff 100%);
+            border-bottom: 1px solid #d5ecee;
+            padding: 1.05rem 1.25rem;
+        }
+
+        .af-ads-brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1F7A80, #155E63);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            box-shadow: 0 4px 10px rgba(31, 122, 128, .28);
+            flex-shrink: 0;
+        }
+
+        .af-ads-summary-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+
+        .af-ads-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .32rem .72rem;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            transition: background-color .18s, color .18s, border-color .18s;
+        }
+
+        .af-ads-pill.is-on {
+            background: #ecfdf5;
+            color: #065f46;
+            border-color: #a7f3d0;
+        }
+
+        .af-ads-pill.is-dev-on {
+            background: #f5f3ff;
+            color: #5b21b6;
+            border-color: #ddd6fe;
+        }
+
+        .af-ads-pill.is-off {
+            background: #f1f5f9;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+
+        .af-ads-pill-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .af-row.is-ads-row {
+            grid-template-columns: minmax(250px, 2.2fr) 92px 92px 96px minmax(240px, 2.2fr);
+        }
+
+        .af-row.is-ads-master {
+            background: linear-gradient(90deg, #f0fdfa 0%, #f8fafc 100%);
+            border-bottom: 1px solid #ccebeb;
+        }
+
+        .af-row.is-ads-master:hover {
+            background: linear-gradient(90deg, #e6faf6 0%, #f1f5f9 100%);
+        }
+
+        .af-ads-master-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .25rem;
+            padding: .14rem .5rem;
+            border-radius: 999px;
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .03em;
+            text-transform: uppercase;
+            background: #1F7A80;
+            color: #ffffff;
+            vertical-align: middle;
+        }
+
+        .af-ads-scope {
+            font-size: .82rem;
+            color: #334155;
+            line-height: 1.45;
+        }
+
+        .af-ads-scope-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: .28rem;
+            font-size: .72rem;
+            font-weight: 600;
+            color: #155E63;
+            background: #e8f4f4;
+            border: 1px solid #cde4e5;
+            border-radius: 6px;
+            padding: .14rem .48rem;
+            margin-bottom: .28rem;
+        }
+
+        .af-switch.is-muted-by-master .form-check {
+            opacity: .42;
+            transition: opacity .18s;
+        }
+
+        .af-switch.is-muted-by-master:hover .form-check {
+            opacity: .78;
+        }
+
+        .af-master-override-hint {
+            display: none;
+            margin-top: .22rem;
+            font-size: .66rem;
+            font-weight: 600;
+            color: #b45309;
+            line-height: 1.15;
+        }
+
+        .af-switch.is-muted-by-master .af-master-override-hint {
+            display: block;
+        }
+
+        .af-ads-footer-note {
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: .7rem 1.25rem;
+            font-size: .78rem;
+            color: #475569;
+        }
+
         .af-row {
             display: grid;
             grid-template-columns: minmax(220px, 2fr) 80px 80px 80px minmax(160px, 1.2fr) minmax(200px, 2fr);
@@ -116,9 +265,11 @@
 
         @media (max-width: 991.98px) {
             .af-row.is-head { display: none; }
-            .af-row { grid-template-columns: 1fr 1fr 1fr; gap: .75rem 1rem; }
+            .af-row,
+            .af-row.is-ads-row { grid-template-columns: 1fr 1fr 1fr; gap: .75rem 1rem; }
             .af-row > .af-col-name { grid-column: 1 / -1; }
-            .af-row > .af-col-msg { grid-column: 1 / -1; }
+            .af-row > .af-col-msg,
+            .af-row > .af-col-scope { grid-column: 1 / -1; }
             .af-cell-label { display: block; margin-bottom: .25rem; }
         }
     </style>
@@ -146,6 +297,145 @@
                     </ul>
                 </div>
             </div>
+
+            @if (isset($adFeatures) && $adFeatures->isNotEmpty())
+                <div id="afAdsSection" class="af-ads-card card mb-4">
+                    <div class="af-ads-header d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="af-ads-brand-icon" aria-hidden="true">
+                                <i class="ti ti-ad-2"></i>
+                            </span>
+                            <div>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <h3 class="mb-0 fw-bold fs-4">{{ __('Quản lý Quảng cáo (AdMob)') }}</h3>
+                                    <span class="badge bg-teal-lt">{{ $adFeatures->count() }} {{ __('công tắc') }}</span>
+                                </div>
+                                <div class="text-muted small mt-1">
+                                    {{ __('Bật/tắt toàn bộ hoặc từng vị trí hiển thị banner Google AdMob theo nền tảng. Quảng cáo luôn tự ẩn với tài khoản VIP còn hạn.') }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="af-ads-summary-pills" aria-live="polite">
+                            <span id="afAdsPillAndroid" class="af-ads-pill is-off">
+                                <span class="af-ads-pill-dot" aria-hidden="true"></span>
+                                <span class="js-pill-text">Android: ...</span>
+                            </span>
+                            <span id="afAdsPillIos" class="af-ads-pill is-off">
+                                <span class="af-ads-pill-dot" aria-hidden="true"></span>
+                                <span class="js-pill-text">iOS: ...</span>
+                            </span>
+                            <span id="afAdsPillDev" class="af-ads-pill is-off">
+                                <span class="af-ads-pill-dot" aria-hidden="true"></span>
+                                <span class="js-pill-text">Dev: ...</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="af-row is-head is-ads-row">
+                        <div>{{ __('Vị trí quảng cáo') }}</div>
+                        <div>Android</div>
+                        <div>iOS</div>
+                        <div>Dev <span class="badge bg-purple-lt ms-1" style="font-size: .65rem; padding: 2px 4px;">TEST</span></div>
+                        <div>{{ __('Phạm vi hiển thị') }}</div>
+                    </div>
+
+                    @foreach ($adFeatures as $adFeature)
+                        @php
+                            $adMeta = $adFeature->adMeta();
+                            $isMaster = $adFeature->isAdMaster();
+                            $off = !$adFeature->enabled_android || !$adFeature->enabled_ios;
+                            $masterAndroidOn = $adMaster ? (bool) $adMaster->enabled_android : true;
+                            $masterIosOn = $adMaster ? (bool) $adMaster->enabled_ios : true;
+                            $masterDevOn = $adMaster ? (bool) $adMaster->enabled_dev : true;
+                        @endphp
+                        <div class="af-row is-ads-row {{ $isMaster ? 'is-ads-master' : 'is-ads-child' }} {{ $off ? 'is-off' : '' }}"
+                             data-id="{{ $adFeature->id }}"
+                             data-code="{{ $adFeature->code }}"
+                             data-ads-role="{{ $isMaster ? 'master' : 'child' }}"
+                             data-url="{{ route('admin.app-feature.update', $adFeature->id) }}">
+                            <div class="af-col-name d-flex align-items-center gap-3">
+                                <span class="af-icon" style="background: {{ $adMeta['color'] }}1a; color: {{ $adMeta['color'] }};" aria-hidden="true">
+                                    <i class="{{ $adMeta['icon'] }}"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="af-name d-flex flex-wrap align-items-center gap-2">
+                                        <span>{{ $adFeature->name }}</span>
+                                        @if ($isMaster)
+                                            <span class="af-ads-master-badge">{{ __('Công tắc tổng') }}</span>
+                                        @endif
+                                    </div>
+                                    <div class="af-code">{{ $adFeature->code }}</div>
+                                    <div class="af-meta js-updated">
+                                        @if ($adFeature->updated_by)
+                                            {{ __('Cập nhật') }}: {{ $adFeature->updated_at?->format('d/m/Y H:i') }}
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="af-switch {{ !$isMaster && !$masterAndroidOn ? 'is-muted-by-master' : '' }}" data-platform-col="android">
+                                <span class="af-cell-label">Android</span>
+                                <label class="form-check form-switch m-0" title="Android (Production)">
+                                    <input type="hidden" name="features[{{ $adFeature->id }}][enabled_android]" value="0">
+                                    <input class="form-check-input js-field" type="checkbox"
+                                           name="features[{{ $adFeature->id }}][enabled_android]" value="1"
+                                           data-field="enabled_android" @checked($adFeature->enabled_android)
+                                           aria-label="Android - {{ $adFeature->name }}">
+                                </label>
+                                @if (!$isMaster)
+                                    <span class="af-master-override-hint">{{ __('Tắt theo tổng') }}</span>
+                                @endif
+                            </div>
+
+                            <div class="af-switch {{ !$isMaster && !$masterIosOn ? 'is-muted-by-master' : '' }}" data-platform-col="ios">
+                                <span class="af-cell-label">iOS</span>
+                                <label class="form-check form-switch m-0" title="iOS (Production)">
+                                    <input type="hidden" name="features[{{ $adFeature->id }}][enabled_ios]" value="0">
+                                    <input class="form-check-input js-field" type="checkbox"
+                                           name="features[{{ $adFeature->id }}][enabled_ios]" value="1"
+                                           data-field="enabled_ios" @checked($adFeature->enabled_ios)
+                                           aria-label="iOS - {{ $adFeature->name }}">
+                                </label>
+                                @if (!$isMaster)
+                                    <span class="af-master-override-hint">{{ __('Tắt theo tổng') }}</span>
+                                @endif
+                            </div>
+
+                            <div class="af-switch {{ !$isMaster && !$masterDevOn ? 'is-muted-by-master' : '' }}" data-platform-col="dev">
+                                <span class="af-cell-label">Dev</span>
+                                <label class="form-check form-switch m-0" title="{{ __('Môi trường Dev / Lập trình viên') }}">
+                                    <input type="hidden" name="features[{{ $adFeature->id }}][enabled_dev]" value="0">
+                                    <input class="form-check-input js-field is-dev-switch" type="checkbox"
+                                           name="features[{{ $adFeature->id }}][enabled_dev]" value="1"
+                                           data-field="enabled_dev" @checked($adFeature->enabled_dev)
+                                           aria-label="Dev - {{ $adFeature->name }}">
+                                </label>
+                                @if (!$isMaster)
+                                    <span class="af-master-override-hint">{{ __('Tắt theo tổng') }}</span>
+                                @endif
+                            </div>
+
+                            <div class="af-col-scope">
+                                <span class="af-cell-label">{{ __('Phạm vi hiển thị') }}</span>
+                                <div class="af-ads-scope-tag">
+                                    <i class="ti ti-eye-off" aria-hidden="true"></i>
+                                    <span>{{ $adMeta['scope'] }}</span>
+                                </div>
+                                <div class="af-ads-scope">{{ $adMeta['description'] }}</div>
+                            </div>
+                        </div>
+                    @endforeach
+
+                    <div class="af-ads-footer-note d-flex flex-wrap align-items-center gap-2">
+                        <i class="ti ti-shield-check text-teal fs-4" aria-hidden="true"></i>
+                        <span>
+                            <strong>{{ __('Quy tắc bảo vệ trải nghiệm:') }}</strong>
+                            {{ __('Khi tắt trên CMS, banner được ẩn hoàn toàn (0px, không hiện thông báo bảo trì). Người dùng đã mua gói VIP còn hạn luôn được miễn quảng cáo ở mọi vị trí.') }}
+                        </span>
+                    </div>
+                </div>
+            @endif
 
                 @foreach ($groups as $groupKey => $groupName)
                     @php
@@ -287,6 +577,53 @@
                 toastTimer = setTimeout(() => $t.removeClass('show'), 2200);
             }
 
+            function syncAdsSectionState() {
+                const $section = $('#afAdsSection');
+                if (!$section.length) return;
+
+                const $masterRow = $section.find('.af-row[data-ads-role="master"]');
+                const $childRows = $section.find('.af-row[data-ads-role="child"]');
+                const totalChildren = $childRows.length;
+
+                const platforms = [
+                    {key: 'android', field: 'enabled_android', label: 'Android', pill: '#afAdsPillAndroid', onClass: 'is-on'},
+                    {key: 'ios', field: 'enabled_ios', label: 'iOS', pill: '#afAdsPillIos', onClass: 'is-on'},
+                    {key: 'dev', field: 'enabled_dev', label: 'Dev', pill: '#afAdsPillDev', onClass: 'is-dev-on'},
+                ];
+
+                platforms.forEach(function (p) {
+                    const masterOn = !$masterRow.length || $masterRow.find('input[data-field="' + p.field + '"]').is(':checked');
+                    let activeChildren = 0;
+
+                    $childRows.each(function () {
+                        const $row = $(this);
+                        const $cell = $row.find('.af-switch[data-platform-col="' + p.key + '"]');
+                        $cell.toggleClass('is-muted-by-master', !masterOn);
+                        if ($row.find('input[data-field="' + p.field + '"]').is(':checked')) {
+                            activeChildren++;
+                        }
+                    });
+
+                    const $pill = $(p.pill);
+                    $pill.removeClass('is-on is-dev-on is-off');
+                    if (!masterOn) {
+                        $pill.addClass('is-off');
+                        $pill.find('.js-pill-text').text(p.label + ': {{ __('Đang tắt (Tổng)') }}');
+                    } else if (totalChildren > 0 && activeChildren === 0) {
+                        $pill.addClass('is-off');
+                        $pill.find('.js-pill-text').text(p.label + ': 0/' + totalChildren + ' {{ __('vị trí') }}');
+                    } else if (totalChildren > 0) {
+                        $pill.addClass(p.onClass);
+                        $pill.find('.js-pill-text').text(p.label + ': ' + activeChildren + '/' + totalChildren + ' {{ __('vị trí') }}');
+                    } else {
+                        $pill.addClass(p.onClass);
+                        $pill.find('.js-pill-text').text(p.label + ': {{ __('Đang bật') }}');
+                    }
+                });
+            }
+
+            syncAdsSectionState();
+
             function save($row, payload, $field, revert) {
                 $row.addClass('is-saving');
                 $.ajax({
@@ -301,10 +638,12 @@
                         if (d.updated_at) {
                             $row.find('.js-updated').text('{{ __('Cập nhật') }}: ' + d.updated_at);
                         }
+                        syncAdsSectionState();
                         toast('{{ __('Đã lưu thay đổi') }}', true);
                     })
                     .fail(function (xhr) {
                         if (typeof revert === 'function') revert();
+                        syncAdsSectionState();
                         const msg = (xhr.responseJSON && xhr.responseJSON.message) || '{{ __('Lưu thất bại, vui lòng thử lại') }}';
                         toast(msg, false);
                     })
@@ -323,6 +662,7 @@
                 const payload = {};
                 payload[field] = value;
 
+                syncAdsSectionState();
                 save($row, payload, $el, function () {
                     if (isCheckbox) {
                         $el.prop('checked', !$el.is(':checked'));
