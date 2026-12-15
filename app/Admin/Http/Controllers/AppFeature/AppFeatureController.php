@@ -7,6 +7,7 @@ use App\Models\AppFeature;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
@@ -24,6 +25,9 @@ class AppFeatureController extends Controller
             ->sortBy(fn (AppFeature $f) => [$f->isAdMaster() ? 0 : 1, $f->sort_order, $f->id])
             ->values();
         $adMaster = $adFeatures->first(fn (AppFeature $f) => $f->isAdMaster());
+        $adPlacementFeatures = $adFeatures
+            ->filter(fn (AppFeature $f) => array_key_exists($f->code, AppFeature::AD_UNIT_SLOTS))
+            ->values();
 
         $regularGroups = collect(AppFeature::GROUPS)
             ->except(AppFeature::GROUP_ADS)
@@ -37,6 +41,8 @@ class AppFeatureController extends Controller
             'features' => $grouped,
             'adFeatures' => $adFeatures,
             'adMaster' => $adMaster,
+            'adPlacementFeatures' => $adPlacementFeatures,
+            'adMobAppIds' => AppFeature::ADMOB_APP_IDS,
             'catalog' => $catalog,
             'total' => $features->count(),
         ]);
@@ -91,6 +97,100 @@ class AppFeatureController extends Controller
                 'disabled_mode' => $feature->disabled_mode,
                 'disabled_message' => $feature->disabled_message,
                 'updated_at' => $feature->updated_at?->format('d/m/Y H:i'),
+            ],
+        ]);
+    }
+
+    /**
+     * Cập nhật đồng loạt Mã Đơn Vị Quảng Cáo (AdMob Ad Unit IDs) cho Android & iOS.
+     */
+    public function updateAdUnits(Request $request): JsonResponse
+    {
+        $adUnitRule = function (string $attribute, mixed $value, \Closure $fail): void {
+            if ($value === null) {
+                return;
+            }
+            $trimmed = trim((string) $value);
+            if ($trimmed === '') {
+                return;
+            }
+            if (str_contains($trimmed, '~')) {
+                $fail('Đây là App ID (dấu ~). Vui lòng nhập Ad Unit ID có dấu / (ví dụ: ca-app-pub-8355736719031297/6365198291).');
+                return;
+            }
+            if (preg_match(AppFeature::AD_UNIT_ID_REGEX, $trimmed) !== 1) {
+                $fail('Mã Ad Unit ID không đúng định dạng Google AdMob (ca-app-pub-xxxxxxxxxxxxxxxx/xxxxxxxxxx).');
+            }
+        };
+
+        $rules = [
+            'ad_units' => ['required', 'array'],
+        ];
+        foreach (array_keys(AppFeature::AD_UNIT_SLOTS) as $code) {
+            $rules["ad_units.{$code}"] = ['sometimes', 'array'];
+            $rules["ad_units.{$code}.android"] = ['nullable', 'string', 'max:100', $adUnitRule];
+            $rules["ad_units.{$code}.ios"] = ['nullable', 'string', 'max:100', $adUnitRule];
+        }
+
+        $validated = $request->validate($rules);
+        $adminId = auth('admin')->id();
+        $changes = [];
+
+        DB::transaction(function () use ($validated, $adminId, &$changes) {
+            $features = AppFeature::query()
+                ->whereIn('code', array_keys(AppFeature::AD_UNIT_SLOTS))
+                ->get()
+                ->keyBy('code');
+
+            foreach ($validated['ad_units'] as $code => $item) {
+                /** @var AppFeature|null $feature */
+                $feature = $features->get($code);
+                if (!$feature || !is_array($item)) {
+                    continue;
+                }
+
+                $nextAndroid = array_key_exists('android', $item)
+                    ? AppFeature::normalizeAdUnitId($item['android'])
+                    : $feature->ad_unit_id_android;
+                $nextIos = array_key_exists('ios', $item)
+                    ? AppFeature::normalizeAdUnitId($item['ios'])
+                    : $feature->ad_unit_id_ios;
+
+                $feature->ad_unit_id_android = $nextAndroid;
+                $feature->ad_unit_id_ios = $nextIos;
+
+                if ($feature->isDirty(['ad_unit_id_android', 'ad_unit_id_ios'])) {
+                    $dirty = $feature->getDirty();
+                    $orig = $feature->getOriginal();
+                    $changes[$code] = collect($dirty)
+                        ->only(['ad_unit_id_android', 'ad_unit_id_ios'])
+                        ->map(fn ($new, $key) => ['old' => $orig[$key] ?? null, 'new' => $new])
+                        ->all();
+
+                    $feature->updated_by = $adminId;
+                    $feature->save();
+                }
+            }
+        });
+
+        if (!empty($changes)) {
+            Log::info('[AppFeature] ad_units_updated', [
+                'admin_id' => $adminId,
+                'changes' => $changes,
+            ]);
+        }
+
+        AppFeature::flushCache();
+        $freshAll = AppFeature::allCached();
+        $admob = AppFeature::adMobPayload($freshAll);
+
+        return response()->json([
+            'status' => 200,
+            'message' => __('Đã lưu cấu hình mã Ad Unit ID'),
+            'data' => [
+                'admob' => $admob,
+                'updated_count' => count($changes),
+                'updated_at' => now()->format('d/m/Y H:i'),
             ],
         ]);
     }

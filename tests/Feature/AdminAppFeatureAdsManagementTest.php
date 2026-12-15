@@ -156,4 +156,84 @@ class AdminAppFeatureAdsManagementTest extends TestCase
         $this->assertNotContains('admob_banner', $androidCodes);
         $this->assertNotContains('admob_banner_home', $androidCodes);
     }
+
+    public function test_admin_can_update_ad_unit_ids_and_public_api_reflects_immediately(): void
+    {
+        $page = $this->actingAs($this->admin, 'admin')
+            ->get(route('admin.app-feature.index'));
+        $page->assertStatus(200)
+            ->assertSee('Cấu hình Mã Đơn Vị Quảng Cáo (Ad Unit IDs)');
+
+        $res = $this->actingAs($this->admin, 'admin')
+            ->putJson(route('admin.app-feature.update-ad-units'), [
+                'ad_units' => [
+                    'admob_banner_home' => [
+                        'android' => '  ca-app-pub-8355736719031297/1111111111  ',
+                        'ios' => 'ca-app-pub-8355736719031297/2222222222',
+                    ],
+                    'admob_banner_tool' => [
+                        'android' => 'ca-app-pub-8355736719031297/3333333333',
+                        'ios' => 'ca-app-pub-8355736719031297/4444444444',
+                    ],
+                    'admob_banner_detail' => [
+                        'android' => 'ca-app-pub-8355736719031297/5555555555',
+                        'ios' => '',
+                    ],
+                ],
+            ]);
+
+        $res->assertStatus(200)
+            ->assertJsonPath('data.admob.android.home', 'ca-app-pub-8355736719031297/1111111111')
+            ->assertJsonPath('data.admob.android.tool', 'ca-app-pub-8355736719031297/3333333333')
+            ->assertJsonPath('data.admob.android.detail', 'ca-app-pub-8355736719031297/5555555555')
+            ->assertJsonPath('data.admob.ios.home', 'ca-app-pub-8355736719031297/2222222222')
+            ->assertJsonPath('data.admob.ios.tool', 'ca-app-pub-8355736719031297/4444444444')
+            ->assertJsonPath('data.admob.ios.detail', null);
+
+        $headers = ['X-TOKEN-ACCESS' => config('custom_api.X-TOKEN-ACCESS')];
+        $apiRes = $this->withHeaders($headers)->getJson('/api/v1/app-features?platform=dev');
+        $apiRes->assertStatus(200)
+            ->assertJsonPath('data.admob.android.home', 'ca-app-pub-8355736719031297/1111111111')
+            ->assertJsonPath('data.admob.android.detail', 'ca-app-pub-8355736719031297/5555555555')
+            ->assertJsonPath('data.admob.ios.home', 'ca-app-pub-8355736719031297/2222222222')
+            ->assertJsonPath('data.admob.ios.detail', null);
+    }
+
+    public function test_update_ad_unit_ids_rejects_app_id_with_tilde_and_malformed_ids_and_unauthorized(): void
+    {
+        // Dán nhầm App ID (dấu ~) -> phải báo 422
+        $this->actingAs($this->admin, 'admin')
+            ->putJson(route('admin.app-feature.update-ad-units'), [
+                'ad_units' => [
+                    'admob_banner_home' => [
+                        'android' => 'ca-app-pub-8355736719031297~9517276831',
+                        'ios' => 'not-a-valid-id',
+                    ],
+                ],
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors([
+                'ad_units.admob_banner_home.android',
+                'ad_units.admob_banner_home.ios',
+            ]);
+
+        // Admin không có quyền manageAppFeature -> 403
+        $unauthorized = Admin::create([
+            'username' => 'no_perm_adunit_' . uniqid(),
+            'fullname' => 'No Perm Admin',
+            'email' => 'no_perm_adunit_' . uniqid() . '@example.com',
+            'phone' => '096' . rand(1000000, 9999999),
+            'password' => bcrypt('password123'),
+        ]);
+
+        $this->actingAs($unauthorized, 'admin')
+            ->putJson(route('admin.app-feature.update-ad-units'), [
+                'ad_units' => [
+                    'admob_banner_home' => [
+                        'android' => 'ca-app-pub-8355736719031297/1111111111',
+                    ],
+                ],
+            ])
+            ->assertStatus(403);
+    }
 }

@@ -67,6 +67,7 @@ class AppFeatureController extends Controller
             return $this->jsonResponseSuccess([
                 'version' => (int) optional($all->max('updated_at'))->timestamp,
                 'features' => $features,
+                'admob' => AppFeature::adMobPayload($all),
             ]);
         } catch (Exception $e) {
             $this->logError('Get app features failed:', $e);

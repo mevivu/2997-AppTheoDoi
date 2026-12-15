@@ -1239,6 +1239,7 @@ Route::group(['middleware' => 'admin.auth.admin:admin'], function () {
         ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/bulk-update', 'bulkUpdate')->name('bulk-update');
+            Route::put('/ad-units', 'updateAdUnits')->name('update-ad-units');
             Route::put('/{id}', 'update')->whereNumber('id')->name('update');
         });
 

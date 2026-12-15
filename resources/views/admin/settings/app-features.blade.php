@@ -168,6 +168,133 @@
             color: #475569;
         }
 
+        /* Accordion cấu hình Ad Unit ID */
+        .af-adunits-wrap {
+            border-top: 1px solid #d5ecee;
+            background: #fbfefe;
+        }
+
+        .af-adunits-toggle {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            padding: .9rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color .16s ease;
+        }
+
+        .af-adunits-toggle:hover {
+            background: #eef8f8;
+        }
+
+        .af-adunits-toggle:focus-visible {
+            outline: 2px solid #1F7A80;
+            outline-offset: -2px;
+        }
+
+        .af-adunits-chevron {
+            font-size: 1.15rem;
+            color: #155E63;
+            transition: transform .2s ease;
+            flex-shrink: 0;
+        }
+
+        .af-adunits-toggle[aria-expanded="true"] .af-adunits-chevron {
+            transform: rotate(180deg);
+        }
+
+        .af-adunits-body {
+            padding: 0 1.25rem 1.25rem;
+        }
+
+        .af-adunits-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        @media (max-width: 991.98px) {
+            .af-adunits-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .af-adunits-platform-card {
+            background: #ffffff;
+            border: 1px solid #dce8ea;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+        }
+
+        .af-adunits-platform-head {
+            padding: .75rem 1rem;
+            border-bottom: 1px solid #eef2f6;
+            background: #f8fafc;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: .5rem;
+        }
+
+        .af-adunits-appid {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: .7rem;
+            color: #475569;
+            background: #eef2f6;
+            padding: .18rem .5rem;
+            border-radius: 6px;
+        }
+
+        .af-adunits-platform-body {
+            padding: .95rem 1rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: .85rem;
+        }
+
+        .af-adunit-input {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: .82rem;
+        }
+
+        .af-adunit-err {
+            font-size: .74rem;
+            color: #b91c1c;
+            margin-top: .25rem;
+            display: none;
+        }
+
+        .af-adunit-err.is-visible {
+            display: block;
+        }
+
+        .af-btn-teal {
+            background: #1F7A80;
+            border-color: #1F7A80;
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: .48rem 1.05rem;
+            transition: background-color .15s ease, transform .12s ease;
+        }
+
+        .af-btn-teal:hover {
+            background: #155E63;
+            border-color: #155E63;
+            color: #ffffff;
+        }
+
+        .af-btn-teal:focus-visible {
+            box-shadow: 0 0 0 3px rgba(31, 122, 128, .28);
+        }
+
         .af-row {
             display: grid;
             grid-template-columns: minmax(220px, 2fr) 80px 80px 80px minmax(160px, 1.2fr) minmax(200px, 2fr);
@@ -427,6 +554,133 @@
                         </div>
                     @endforeach
 
+                    @if (isset($adPlacementFeatures) && $adPlacementFeatures->isNotEmpty())
+                        @php
+                            $androidConfigured = $adPlacementFeatures->filter(fn ($f) => !empty($f->ad_unit_id_android))->count();
+                            $iosConfigured = $adPlacementFeatures->filter(fn ($f) => !empty($f->ad_unit_id_ios))->count();
+                            $totalSlots = $adPlacementFeatures->count();
+                        @endphp
+                        <div class="af-adunits-wrap">
+                            <button type="button"
+                                    id="afAdUnitsToggleBtn"
+                                    class="af-adunits-toggle"
+                                    aria-expanded="false"
+                                    aria-controls="afAdUnitsBody">
+                                <div class="d-flex align-items-center gap-3 min-w-0">
+                                    <span class="af-icon" style="background: #1F7A801a; color: #1F7A80; width: 38px; height: 38px; font-size: 1.15rem;" aria-hidden="true">
+                                        <i class="ti ti-key"></i>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="fw-bold text-dark d-flex flex-wrap align-items-center gap-2">
+                                            <span>{{ __('Cấu hình Mã Đơn Vị Quảng Cáo (Ad Unit IDs)') }}</span>
+                                            <span id="afAdUnitsCountBadge" class="badge bg-teal-lt">
+                                                Android: {{ $androidConfigured }}/{{ $totalSlots }} · iOS: {{ $iosConfigured }}/{{ $totalSlots }}
+                                            </span>
+                                        </div>
+                                        <div class="text-muted small">
+                                            {{ __('Đổi mã Ad Unit ID trực tuyến cho từng vị trí — app tự cập nhật, không cần build hay nộp lại lên Store.') }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <i class="ti ti-chevron-down af-adunits-chevron" aria-hidden="true"></i>
+                            </button>
+
+                            <div id="afAdUnitsBody" class="af-adunits-body" style="display: none;">
+                                <form id="afAdUnitsForm" data-url="{{ route('admin.app-feature.update-ad-units') }}" novalidate>
+                                    <div class="af-adunits-grid">
+                                        {{-- Cột Android --}}
+                                        <div class="af-adunits-platform-card">
+                                            <div class="af-adunits-platform-head">
+                                                <div class="fw-bold d-flex align-items-center gap-2 text-dark">
+                                                    <i class="ti ti-brand-android text-success fs-3" aria-hidden="true"></i>
+                                                    <span>Android</span>
+                                                </div>
+                                                <span class="af-adunits-appid" title="{{ __('App ID cố định trong build Android') }}">
+                                                    App ID: {{ $adMobAppIds['android'] ?? '' }}
+                                                </span>
+                                            </div>
+                                            <div class="af-adunits-platform-body">
+                                                @foreach ($adPlacementFeatures as $slotFeature)
+                                                    @php
+                                                        $isDetailSlot = $slotFeature->code === 'admob_banner_detail';
+                                                    @endphp
+                                                    <div>
+                                                        <label class="form-label small fw-semibold mb-1" for="adunit_android_{{ $slotFeature->code }}">
+                                                            {{ $slotFeature->name }}
+                                                            <span class="text-muted fw-normal">({{ $slotFeature->code }})</span>
+                                                        </label>
+                                                        <input type="text"
+                                                               id="adunit_android_{{ $slotFeature->code }}"
+                                                               name="ad_units[{{ $slotFeature->code }}][android]"
+                                                               data-code="{{ $slotFeature->code }}"
+                                                               data-platform="android"
+                                                               class="form-control form-control-sm af-adunit-input js-adunit-input"
+                                                               value="{{ $slotFeature->ad_unit_id_android }}"
+                                                               maxlength="100"
+                                                               autocomplete="off"
+                                                               spellcheck="false"
+                                                               placeholder="{{ $isDetailSlot ? __('Để trống = tự dùng chung mã Tab Công cụ') : 'ca-app-pub-8355736719031297/xxxxxxxxxx' }}">
+                                                        <div class="af-adunit-err js-adunit-err"></div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+
+                                        {{-- Cột iOS --}}
+                                        <div class="af-adunits-platform-card">
+                                            <div class="af-adunits-platform-head">
+                                                <div class="fw-bold d-flex align-items-center gap-2 text-dark">
+                                                    <i class="ti ti-brand-apple text-dark fs-3" aria-hidden="true"></i>
+                                                    <span>iOS</span>
+                                                </div>
+                                                <span class="af-adunits-appid" title="{{ __('App ID cố định trong build iOS') }}">
+                                                    App ID: {{ $adMobAppIds['ios'] ?? '' }}
+                                                </span>
+                                            </div>
+                                            <div class="af-adunits-platform-body">
+                                                @foreach ($adPlacementFeatures as $slotFeature)
+                                                    @php
+                                                        $isDetailSlot = $slotFeature->code === 'admob_banner_detail';
+                                                    @endphp
+                                                    <div>
+                                                        <label class="form-label small fw-semibold mb-1" for="adunit_ios_{{ $slotFeature->code }}">
+                                                            {{ $slotFeature->name }}
+                                                            <span class="text-muted fw-normal">({{ $slotFeature->code }})</span>
+                                                        </label>
+                                                        <input type="text"
+                                                               id="adunit_ios_{{ $slotFeature->code }}"
+                                                               name="ad_units[{{ $slotFeature->code }}][ios]"
+                                                               data-code="{{ $slotFeature->code }}"
+                                                               data-platform="ios"
+                                                               class="form-control form-control-sm af-adunit-input js-adunit-input"
+                                                               value="{{ $slotFeature->ad_unit_id_ios }}"
+                                                               maxlength="100"
+                                                               autocomplete="off"
+                                                               spellcheck="false"
+                                                               placeholder="{{ $isDetailSlot ? __('Để trống = tự dùng chung mã Tab Công cụ') : 'ca-app-pub-8355736719031297/xxxxxxxxxx' }}">
+                                                        <div class="af-adunit-err js-adunit-err"></div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mt-3 pt-2 border-top">
+                                        <div class="text-muted small">
+                                            <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+                                            {{ __('Định dạng chuẩn:') }} <code>ca-app-pub-xxxxxxxxxxxxxxxx/xxxxxxxxxx</code>.
+                                            {{ __('Không dán App ID (dấu ~).') }}
+                                        </div>
+                                        <button type="submit" id="afSaveAdUnitsBtn" class="btn af-btn-teal d-inline-flex align-items-center justify-content-center gap-2">
+                                            <i class="ti ti-device-floppy" aria-hidden="true"></i>
+                                            <span class="js-btn-label">{{ __('Lưu cấu hình mã Ad Unit ID') }}</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="af-ads-footer-note d-flex flex-wrap align-items-center gap-2">
                         <i class="ti ti-shield-check text-teal fs-4" aria-hidden="true"></i>
                         <span>
@@ -682,6 +936,126 @@
                     $el.val($el.data('orig'));
                 });
                 $el.data('orig', val);
+            });
+
+            // Accordion + validate + lưu mã Ad Unit ID (Android & iOS)
+            const adUnitRegex = /^ca-app-pub-\d{16}\/\d{10}$/;
+
+            function validateAdUnitInput($input) {
+                const raw = ($input.val() || '').trim();
+                const $err = $input.siblings('.js-adunit-err');
+                if (raw === '') {
+                    $input.removeClass('is-invalid');
+                    $err.text('').removeClass('is-visible');
+                    return true;
+                }
+                if (raw.indexOf('~') !== -1) {
+                    $input.addClass('is-invalid');
+                    $err.text('{{ __('Đây là App ID (dấu ~). Hãy dán Ad Unit ID có dấu /.') }}').addClass('is-visible');
+                    return false;
+                }
+                if (!adUnitRegex.test(raw)) {
+                    $input.addClass('is-invalid');
+                    $err.text('{{ __('Sai định dạng. Chuẩn: ca-app-pub-xxxxxxxxxxxxxxxx/xxxxxxxxxx') }}').addClass('is-visible');
+                    return false;
+                }
+                $input.removeClass('is-invalid');
+                $err.text('').removeClass('is-visible');
+                return true;
+            }
+
+            function refreshAdUnitsCountBadge() {
+                const $inputs = $('.js-adunit-input');
+                if (!$inputs.length) return;
+                const totalPerPlatform = $inputs.filter('[data-platform="android"]').length;
+                let androidCount = 0;
+                let iosCount = 0;
+                $inputs.each(function () {
+                    const val = ($(this).val() || '').trim();
+                    if (val !== '' && adUnitRegex.test(val)) {
+                        if ($(this).data('platform') === 'android') androidCount++;
+                        if ($(this).data('platform') === 'ios') iosCount++;
+                    }
+                });
+                $('#afAdUnitsCountBadge').text(
+                    'Android: ' + androidCount + '/' + totalPerPlatform + ' · iOS: ' + iosCount + '/' + totalPerPlatform
+                );
+            }
+
+            $('#afAdUnitsToggleBtn').on('click', function () {
+                const $btn = $(this);
+                const expanded = $btn.attr('aria-expanded') === 'true';
+                $btn.attr('aria-expanded', expanded ? 'false' : 'true');
+                $('#afAdUnitsBody').stop(true, true).slideToggle(180);
+            });
+
+            $('.js-adunit-input').on('input blur', function () {
+                validateAdUnitInput($(this));
+            });
+
+            $('#afAdUnitsForm').on('submit', function (e) {
+                e.preventDefault();
+                const $form = $(this);
+                let allValid = true;
+                const adUnits = {};
+
+                $form.find('.js-adunit-input').each(function () {
+                    const $input = $(this);
+                    const trimmed = ($input.val() || '').trim();
+                    $input.val(trimmed);
+                    if (!validateAdUnitInput($input)) {
+                        allValid = false;
+                    }
+                    const code = $input.data('code');
+                    const platform = $input.data('platform');
+                    if (!adUnits[code]) adUnits[code] = {};
+                    adUnits[code][platform] = trimmed;
+                });
+
+                if (!allValid) {
+                    toast('{{ __('Vui lòng kiểm tra lại định dạng mã Ad Unit ID bị báo đỏ') }}', false);
+                    return;
+                }
+
+                const $btn = $('#afSaveAdUnitsBtn');
+                const $label = $btn.find('.js-btn-label');
+                const origLabel = $label.text();
+                $btn.prop('disabled', true);
+                $label.text('{{ __('Đang lưu...') }}');
+
+                $.ajax({
+                    url: $form.data('url'),
+                    type: 'POST',
+                    data: {_method: 'PUT', _token: csrf, ad_units: adUnits},
+                    headers: {'X-CSRF-TOKEN': csrf, 'Accept': 'application/json'},
+                })
+                    .done(function (res) {
+                        refreshAdUnitsCountBadge();
+                        toast((res && res.message) || '{{ __('Đã lưu cấu hình mã Ad Unit ID') }}', true);
+                    })
+                    .fail(function (xhr) {
+                        const json = xhr.responseJSON || {};
+                        if (json.errors) {
+                            Object.keys(json.errors).forEach(function (key) {
+                                // key dạng ad_units.admob_banner_home.android
+                                const parts = key.split('.');
+                                if (parts.length === 3) {
+                                    const $input = $('#adunit_' + parts[2] + '_' + parts[1]);
+                                    if ($input.length) {
+                                        $input.addClass('is-invalid');
+                                        $input.siblings('.js-adunit-err')
+                                            .text(json.errors[key][0] || '')
+                                            .addClass('is-visible');
+                                    }
+                                }
+                            });
+                        }
+                        toast(json.message || '{{ __('Lưu cấu hình mã thất bại, vui lòng thử lại') }}', false);
+                    })
+                    .always(function () {
+                        $btn.prop('disabled', false);
+                        $label.text(origLabel);
+                    });
             });
         });
     </script>

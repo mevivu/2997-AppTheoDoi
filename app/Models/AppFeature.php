@@ -26,6 +26,16 @@ class AppFeature extends Model
         'admob_banner_tool',
         'admob_banner_detail',
     ];
+    public const AD_UNIT_SLOTS = [
+        'admob_banner_home' => 'home',
+        'admob_banner_tool' => 'tool',
+        'admob_banner_detail' => 'detail',
+    ];
+    public const AD_UNIT_ID_REGEX = '/^ca-app-pub-\d{16}\/\d{10}$/';
+    public const ADMOB_APP_IDS = [
+        self::PLATFORM_ANDROID => 'ca-app-pub-8355736719031297~9517276831',
+        self::PLATFORM_IOS => 'ca-app-pub-8355736719031297~8622132875',
+    ];
 
     public const GROUPS = [
         self::GROUP_ADS => 'Quảng cáo (AdMob)',
@@ -113,6 +123,59 @@ class AppFeature extends Model
             'color' => '#1F7A80',
             'scope' => 'Quảng cáo AdMob',
             'description' => '',
+        ];
+    }
+
+    public static function isValidAdUnitId(?string $value): bool
+    {
+        if ($value === null) {
+            return true;
+        }
+        $trimmed = trim($value);
+        if ($trimmed === '') {
+            return true;
+        }
+
+        return preg_match(self::AD_UNIT_ID_REGEX, $trimmed) === 1;
+    }
+
+    public static function normalizeAdUnitId(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        $trimmed = trim($value);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        return preg_match(self::AD_UNIT_ID_REGEX, $trimmed) === 1 ? $trimmed : null;
+    }
+
+    /**
+     * Xây payload cấu hình Ad Unit ID theo từng nền tảng (Android / iOS)
+     * để trả kèm trong GET /api/v1/app-features mà không tốn thêm query.
+     */
+    public static function adMobPayload(iterable $all): array
+    {
+        $android = ['home' => null, 'tool' => null, 'detail' => null];
+        $ios = ['home' => null, 'tool' => null, 'detail' => null];
+
+        foreach ($all as $feature) {
+            if (!($feature instanceof self)) {
+                continue;
+            }
+            $slot = self::AD_UNIT_SLOTS[$feature->code] ?? null;
+            if ($slot === null) {
+                continue;
+            }
+            $android[$slot] = self::normalizeAdUnitId($feature->ad_unit_id_android);
+            $ios[$slot] = self::normalizeAdUnitId($feature->ad_unit_id_ios);
+        }
+
+        return [
+            self::PLATFORM_ANDROID => $android,
+            self::PLATFORM_IOS => $ios,
         ];
     }
 
