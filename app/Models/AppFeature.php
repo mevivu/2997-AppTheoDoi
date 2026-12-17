@@ -68,8 +68,8 @@ class AppFeature extends Model
         'admob_banner_detail' => [
             'icon' => 'ti ti-layout-bottombar',
             'color' => '#8b5cf6',
-            'scope' => '6 nhóm trang full nội dung',
-            'description' => 'Thanh banner mảnh 50–60dp ghim sát đáy (tự ẩn khi mở bàn phím): Bài viết/Kiến thức, Biểu đồ chiều cao, Phòng khám, Nhật ký & Hồ sơ y tế, Tiêm chủng.',
+            'scope' => 'Các trang nội dung, đánh giá & giáo dục',
+            'description' => 'Banner mảnh ghim đáy / thẻ trong luồng (tự ẩn khi mở bàn phím & không dính ảnh tải về): Bài viết/Kiến thức, Biểu đồ chiều cao, Phòng khám, Nhật ký & Hồ sơ y tế, Tiêm chủng, Đánh giá AQ/EQ/IQ/PQ, Lịch sử đánh giá, Video giáo dục, Sảnh Game Lật Thẻ.',
         ],
     ];
 
