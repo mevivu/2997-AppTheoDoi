@@ -102,6 +102,14 @@ class ReportCardPersister
                     $sg->full_year_grade = (float) $sr->value;
                     $sg->full_year_grade_source = 'computed';
                 }
+            } elseif ($sr->method === 'level_with_score') {
+                if ($autoFullYear && empty($sg->achievement_level)) {
+                    $sg->achievement_level = (string) $sr->value;
+                }
+                if ($autoFullYear && $sr->hk2 !== null && !in_array($sg->full_year_grade_source?->value, ['overridden', 'manual'], true)) {
+                    $sg->full_year_grade = (float) $sr->hk2;
+                    $sg->full_year_grade_source = 'auto';
+                }
             } elseif ($sr->method === 'comment' || $sr->method === 'level') {
                 if ($autoFullYear && empty($sg->achievement_level)) {
                     $sg->achievement_level = (string) $sr->value;
@@ -122,6 +130,13 @@ class ReportCardPersister
         foreach ($result->subjects as $sr) {
             if ($sr->method === 'score' && is_numeric($sr->value)) {
                 $scoreValues[] = (float) $sr->value;
+            } elseif ($sr->method === 'level_with_score') {
+                $testScore = $semester === SemesterStatus::Semester1->value
+                    ? $sr->hk1
+                    : ($sr->hk2 ?? $sr->hk1);
+                if (is_numeric($testScore)) {
+                    $scoreValues[] = (float) $testScore;
+                }
             }
         }
 

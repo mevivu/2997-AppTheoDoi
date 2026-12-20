@@ -104,8 +104,8 @@ class ChildEvaluationService implements ChildEvaluationServiceInterface
         if ($semester == SemesterStatus::Semester1) {
             $classGrade->semester1_grade = $averageScore;
 
-            // Nếu là Lớp 6-12 và đã có điểm HK2 thì tính điểm cả năm
-            if (!$isPrimary && !is_null($classGrade->semester2_grade)) {
+            // Nếu là Lớp 6-12 và đã có đủ điểm HK1 + HK2 thì tính điểm cả năm
+            if (!$isPrimary && !is_null($averageScore) && !is_null($classGrade->semester2_grade)) {
                 $classGrade->full_year_grade = round(($averageScore + 2 * $classGrade->semester2_grade) / 3, 2);
             }
 
@@ -114,13 +114,15 @@ class ChildEvaluationService implements ChildEvaluationServiceInterface
             $classGrade->semester2_grade = $averageScore;
 
             if ($isPrimary) {
-                // Lớp 1-5: Cả năm = Điểm HK2
-                $classGrade->full_year_grade = $averageScore;
+                // Lớp 1-5: Cả năm = Điểm HK2 (chỉ ghi đè khi HK2 có điểm số)
+                if (!is_null($averageScore)) {
+                    $classGrade->full_year_grade = $averageScore;
+                }
             } else {
                 // Lớp 6-12: Cả năm = (HK1 + 2 * HK2) / 3
-                if (!is_null($classGrade->semester1_grade)) {
+                if (!is_null($averageScore) && !is_null($classGrade->semester1_grade)) {
                     $classGrade->full_year_grade = round(($classGrade->semester1_grade + 2 * $averageScore) / 3, 2);
-                } else {
+                } elseif (!is_null($averageScore)) {
                     $classGrade->full_year_grade = $averageScore;
                 }
             }
@@ -416,7 +418,7 @@ class ChildEvaluationService implements ChildEvaluationServiceInterface
             }
         }
 
-        return $count > 0 ? $totalScore / $count : null;
+        return $count > 0 ? round($totalScore / $count, 2) : null;
     }
 
 

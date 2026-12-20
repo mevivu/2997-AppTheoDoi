@@ -165,4 +165,92 @@ class ReportCardIntegrationTest extends TestCase
         // User's overridden rating is kept
         $this->assertSame(AcademicRating::Fair, $updated->academic_performance);
     }
+
+    public function test_primary_manual_full_year_scores_compute_average_and_class_grade(): void
+    {
+        Config::set('report_card.engine_enabled', false);
+
+        $primaryClassGrade = ClassGrade::firstOrCreate([
+            'child_id' => $this->child->id,
+            'class_id' => 2, // Lớp 2 (Tiểu học)
+        ], [
+            'status' => ActiveStatus::Draft,
+        ]);
+
+        // Đảm bảo sạch dữ liệu học kỳ cũ trong transaction
+        $primaryClassGrade->evaluations()->delete();
+        $primaryClassGrade->update([
+            'semester1_grade' => null,
+            'semester2_grade' => null,
+            'full_year_grade' => null,
+        ]);
+
+        $fullYearEval = $primaryClassGrade->evaluations()->create([
+            'semester' => SemesterStatus::FullYear,
+            'status' => ActiveStatus::Draft,
+            'conduct' => ConductRating::Good,
+            'academic_performance' => AcademicRating::CompletedGood,
+        ]);
+
+        $payload = [
+            'child_evaluation_id' => $fullYearEval->id,
+            'status' => ActiveStatus::Active->value,
+            'conduct' => ConductRating::Good->value,
+            'academic_performance' => AcademicRating::CompletedGood->value,
+            'subjects' => [
+                ['id' => 2, 'achievement_level' => 'excellent', 'full_year_grade' => '10', 'remark' => null],
+                ['id' => 12, 'achievement_level' => 'excellent', 'full_year_grade' => '8', 'remark' => null],
+            ],
+            'qualities' => [],
+            'capabilities' => [],
+        ];
+
+        $request = ChildEvaluationRequest::create('/api/v1/child-evaluations', 'PUT', $payload);
+        $request->setContainer(app())->validateResolved();
+
+        $updated = $this->service->update($request);
+        $primaryClassGrade->refresh();
+
+        $this->assertEquals(9.0, (float) $updated->average_score);
+        $this->assertEquals(9.0, (float) $primaryClassGrade->full_year_grade);
+    }
+
+    public function test_secondary_null_semester1_does_not_corrupt_full_year_grade(): void
+    {
+        Config::set('report_card.engine_enabled', false);
+
+        $this->classGrade->evaluations()->delete();
+        $this->classGrade->update([
+            'semester1_grade' => null,
+            'semester2_grade' => 8.0,
+            'full_year_grade' => 8.0,
+        ]);
+
+        $sem1Eval = $this->classGrade->evaluations()->create([
+            'semester' => SemesterStatus::Semester1,
+            'status' => ActiveStatus::Draft,
+            'conduct' => ConductRating::Good,
+            'academic_performance' => AcademicRating::Good,
+        ]);
+
+        $payload = [
+            'child_evaluation_id' => $sem1Eval->id,
+            'status' => ActiveStatus::Draft->value,
+            'conduct' => ConductRating::Good->value,
+            'subjects' => [
+                ['id' => 9, 'achievement_level' => 'achieved', 'remark' => 'Đạt'],
+            ],
+            'qualities' => [],
+            'capabilities' => [],
+        ];
+
+        $request = ChildEvaluationRequest::create('/api/v1/child-evaluations', 'PUT', $payload);
+        $request->setContainer(app())->validateResolved();
+
+        $this->service->update($request);
+        $this->classGrade->refresh();
+
+        $this->assertNull($this->classGrade->semester1_grade);
+        $this->assertEquals(8.0, (float) $this->classGrade->full_year_grade);
+    }
 }
