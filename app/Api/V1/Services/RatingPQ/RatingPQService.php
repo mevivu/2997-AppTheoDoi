@@ -331,6 +331,22 @@ class RatingPQService implements RatingPQServiceInterface
 
         $currentHeightPercent = $who ? $this->mapHeightDeltaToScore((float)$currenHeight, (float)$who->height) : 1;
 
+        // Tính chênh lệch BMI hiện tại so với chuẩn WHO (z_score_0 theo tuổi tại ngày đo & giới tính)
+        $ageYearsForBmi = $birthDay
+            ? (int)round($birthDay->diffInDays($latestDate) / 365.3)
+            : (int)round((float)$age);
+        $targetBmiAge = max(1, min(19, $ageYearsForBmi));
+        $bmiStandardRecord = $this->getBmi($targetBmiAge, $gender) ?? $bmi;
+        $bmiWhoStandard = ($bmiStandardRecord && $bmiStandardRecord->z_score_0 !== null && (float)$bmiStandardRecord->z_score_0 > 0)
+            ? round((float)$bmiStandardRecord->z_score_0, 1)
+            : null;
+        $effectiveBmi = ($currentBmi !== null && (float)$currentBmi > 0)
+            ? (float)$currentBmi
+            : (($currenHeight > 0 && $currentWeight > 0) ? (float)$this->calculateBMI($currenHeight, $currentWeight) : null);
+        $bmiWhoCurrent = ($bmiWhoStandard !== null && $effectiveBmi !== null && $effectiveBmi > 0)
+            ? round($effectiveBmi - $bmiWhoStandard, 1)
+            : null;
+
         return [
             'height' => $currenHeight,
             'weight' => $ratingLasted->weight,
@@ -346,6 +362,11 @@ class RatingPQService implements RatingPQServiceInterface
             'weight_comparison' => [
                 'weight_who_current' => $who ? round($currentWeight - $who->weight, 2) : 0,
                 'is_heavier_than_who' => $who ? $currentWeight > $who->weight : false,
+            ],
+            'bmi_comparison' => [
+                'bmi_who_standard' => $bmiWhoStandard,
+                'bmi_who_current' => $bmiWhoCurrent,
+                'is_higher_than_who' => $bmiWhoCurrent !== null ? $bmiWhoCurrent > 0 : false,
             ],
             'current_height_percent' => round($currentHeightPercent, 1),
             'bmi_percent' => round($bmiPercent, 1),
